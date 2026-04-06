@@ -1,1 +1,222 @@
-# Condora
+# 🏢 Condomínio Digital — MVP
+
+Sistema de gestão condominial com controle de acesso via QR Code.
+
+---
+
+## 🗂️ Estrutura do Projeto
+
+```
+condominio-mvp/
+├── backend/                  # API FastAPI (Python)
+│   ├── app/
+│   │   ├── api/v1/endpoints/ # Rotas HTTP
+│   │   ├── core/             # Config, segurança (JWT)
+│   │   ├── db/               # Conexão com banco
+│   │   ├── models/           # Tabelas do banco (SQLAlchemy)
+│   │   ├── schemas/          # Validação de dados (Pydantic)
+│   │   ├── services/         # Lógica de negócio
+│   │   └── main.py           # Ponto de entrada
+│   ├── alembic/              # Migrations do banco
+│   ├── tests/                # Testes unitários e de integração
+│   ├── requirements.txt
+│   └── Dockerfile
+│
+├── frontend/                 # App Next.js (React + TypeScript)
+│   └── src/
+│       ├── app/              # Páginas (App Router)
+│       │   ├── login/        # Tela de login
+│       │   └── dashboard/    # Área logada
+│       ├── components/       # Componentes reutilizáveis
+│       ├── hooks/            # Hooks customizados (useAuth)
+│       ├── lib/              # Cliente HTTP (Axios)
+│       ├── services/         # Chamadas à API
+│       └── types/            # Tipos TypeScript
+│
+├── docker-compose.yml        # Orquestra todos os serviços
+├── .env.example              # Variáveis de ambiente (copie para .env)
+└── docs/                     # Documentação adicional
+```
+
+---
+
+## 🚀 Como rodar localmente
+
+### Pré-requisitos
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado
+- [Git](https://git-scm.com/) instalado
+
+### Passo a passo
+
+```bash
+# 1. Clone o projeto
+git clone <url-do-repo>
+cd condominio-mvp
+
+# 2. Crie o arquivo de variáveis de ambiente
+cp .env.example .env
+# Edite o .env com suas configurações (especialmente SECRET_KEY)
+
+# 3. Suba todos os serviços com Docker
+docker-compose up --build
+
+# Aguarde os containers iniciarem (~1 minuto na primeira vez)
+```
+
+Após subir:
+- **Frontend**: http://localhost:3000
+- **Backend API**: http://localhost:8000
+- **Documentação Swagger**: http://localhost:8000/docs
+- **Banco de dados**: localhost:5432
+
+---
+
+## ⚙️ Rodando sem Docker (desenvolvimento)
+
+### Backend
+
+```bash
+cd backend
+
+# Crie e ative o ambiente virtual Python
+python -m venv venv
+source venv/bin/activate        # Linux/Mac
+# ou: venv\Scripts\activate     # Windows
+
+# Instale as dependências
+pip install -r requirements.txt
+
+# Configure o banco (PostgreSQL deve estar rodando)
+# Certifique-se que o .env está preenchido
+
+# Rode as migrations
+alembic upgrade head
+
+# Inicie o servidor
+uvicorn app.main:app --reload --port 8000
+```
+
+### Frontend
+
+```bash
+cd frontend
+
+# Instale as dependências
+npm install
+
+# Inicie o servidor de desenvolvimento
+npm run dev
+```
+
+---
+
+## 🗃️ Banco de Dados — Migrations com Alembic
+
+O Alembic controla as mudanças no banco de forma segura e versionada.
+
+```bash
+# Gerar uma nova migration após alterar um model
+alembic revision --autogenerate -m "adiciona campo X na tabela Y"
+
+# Aplicar migrations pendentes
+alembic upgrade head
+
+# Voltar uma migration
+alembic downgrade -1
+
+# Ver histórico
+alembic history
+```
+
+> ⚠️ **Importante**: Em desenvolvimento, o `main.py` cria as tabelas automaticamente (`create_all`).
+> Em produção, **sempre use** `alembic upgrade head`.
+
+---
+
+## 📡 Endpoints da API (MVP)
+
+### Autenticação
+| Método | Rota              | Descrição              |
+|--------|-------------------|------------------------|
+| POST   | /api/v1/auth/login    | Login (retorna JWT)    |
+| POST   | /api/v1/auth/refresh  | Renova o access token  |
+
+### Moradores
+| Método | Rota                      | Descrição              |
+|--------|---------------------------|------------------------|
+| GET    | /api/v1/moradores         | Listar (paginado)      |
+| POST   | /api/v1/moradores         | Criar                  |
+| GET    | /api/v1/moradores/{id}    | Buscar por ID          |
+| PATCH  | /api/v1/moradores/{id}    | Atualizar parcialmente |
+| DELETE | /api/v1/moradores/{id}    | Desativar (soft delete)|
+
+### Visitantes & QR Code
+| Método | Rota                                   | Descrição              |
+|--------|----------------------------------------|------------------------|
+| GET    | /api/v1/visitantes                     | Listar                 |
+| POST   | /api/v1/visitantes                     | Cadastrar              |
+| POST   | /api/v1/visitantes/{id}/qrcode         | Gerar QR de acesso     |
+| POST   | /api/v1/visitantes/validar-qr          | Validar QR na portaria |
+
+---
+
+## 🧪 Rodando os Testes
+
+```bash
+cd backend
+pytest tests/ -v
+```
+
+---
+
+## 🗺️ Roadmap — Próximas Etapas
+
+### MVP (atual)
+- [x] Cadastro de moradores
+- [x] Cadastro de visitantes
+- [x] Geração de QR Code
+- [x] Validação de QR na portaria
+- [x] Log de acessos
+
+### Fase 2
+- [ ] Autenticação completa com JWT no frontend
+- [ ] Cadastro de veículos e TAG RFID
+- [ ] App mobile (React Native + Expo)
+- [ ] Notificações push (visitante chegou)
+- [ ] Upload de fotos de moradores/visitantes
+
+### Fase 3
+- [ ] Módulo financeiro (boletos, inadimplência)
+- [ ] Reserva de áreas comuns
+- [ ] Integração com hardware (Intelbras, Hikvision)
+- [ ] Reconhecimento facial
+- [ ] Multi-tenant (múltiplos condomínios)
+
+---
+
+## 🔐 Geração de SECRET_KEY segura
+
+```bash
+# No terminal, gere uma chave aleatória segura:
+openssl rand -hex 32
+```
+
+Cole o resultado no seu `.env` como `SECRET_KEY`.
+
+---
+
+## 📚 Tecnologias Utilizadas
+
+| Camada       | Tecnologia                    | Versão  |
+|-------------|-------------------------------|---------|
+| Backend      | Python + FastAPI              | 3.12 / 0.111 |
+| ORM          | SQLAlchemy (async)            | 2.0     |
+| Migrations   | Alembic                       | 1.13    |
+| Banco        | PostgreSQL                    | 16      |
+| Cache        | Redis                         | 7       |
+| Auth         | JWT (python-jose + bcrypt)    | -       |
+| Frontend     | Next.js + TypeScript          | 14      |
+| Estilo       | Tailwind CSS                  | 3.4     |
+| Data fetching| TanStack Query                | 5       |
+| Formulários  | React Hook Form + Zod         | -       |
+| Containers   | Docker + Docker Compose       | -       |
