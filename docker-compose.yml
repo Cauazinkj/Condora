@@ -6,9 +6,11 @@ services:
     image: postgres:16-alpine
     container_name: condominio_db
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-condominio}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-senha_local}
-      POSTGRES_DB: ${POSTGRES_DB:-condominio_mvp}
+      POSTGRES_USER: ${POSTGRES_USER} 
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    env_file:
+      - .env
     ports:
       - "5432:5432"
     volumes:
@@ -33,9 +35,9 @@ services:
     build: ./backend
     container_name: condominio_backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-condominio}:${POSTGRES_PASSWORD:-senha_local}@db:5432/${POSTGRES_DB:-condominio_mvp}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       REDIS_URL: redis://redis:6379
-      SECRET_KEY: ${SECRET_KEY:-troque_em_producao_por_uma_chave_segura}
+      SECRET_KEY: ${SECRET_KEY:-Condora05*&}
       ENVIRONMENT: ${ENVIRONMENT:-development}
     ports:
       - "8000:8000"

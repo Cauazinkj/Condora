@@ -10,6 +10,7 @@ dist/
 
 # Variáveis de ambiente — NUNCA commitar
 .env
+.env.*
 *.env.local
 
 # Node / Next.js
