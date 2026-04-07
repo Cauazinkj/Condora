@@ -65,8 +65,8 @@ docker-compose up --build
 
 Após subir:
 - **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **Documentação Swagger**: http://localhost:8000/docs
+- **Backend API**: http://localhost:8001
+- **Documentação Swagger**: http://localhost:8001/docs
 - **Banco de dados**: localhost:5432
 
 ---
