@@ -22,25 +22,31 @@ export function useAuth() {
     setIsAuthenticated(!!token);
   }, []);
 
-  const login = async (email: string, password: string) => {
-    setIsLoading(true);
-    try {
-      const tokens = await authService.login(email, password);
-      localStorage.setItem("access_token", tokens.access_token);
-      localStorage.setItem("refresh_token", tokens.refresh_token);
-      setIsAuthenticated(true);
-      router.push("/dashboard");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+const login = async (email: string, password: string) => {
+  setIsLoading(true);
+  try {
+    const tokens = await authService.login(email, password);
 
-  const logout = () => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    setIsAuthenticated(false);
-    router.push("/login");
-  };
+    // Salva no localStorage (para o cliente) e cookie (para o middleware)
+    localStorage.setItem("access_token", tokens.access_token);
+    localStorage.setItem("refresh_token", tokens.refresh_token);
+    document.cookie = `access_token=${tokens.access_token}; path=/; samesite=strict`;
+
+    setIsAuthenticated(true);
+    router.push("/overview");
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+const logout = () => {
+  localStorage.removeItem("access_token");
+  localStorage.removeItem("refresh_token");
+  // Remove o cookie também
+  document.cookie = "access_token=; path=/; max-age=0";
+  setIsAuthenticated(false);
+  router.push("/login");
+};
 
   return { login, logout, isLoading, isAuthenticated };
 }
