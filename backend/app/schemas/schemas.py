@@ -1,17 +1,4 @@
-"""
-Schemas Pydantic - definem o contrato da API (o que entra e o que sai).
 
-Padrão Base/Create/Update/Response:
-- Base: campos comuns
-- Create: o que o cliente envia para criar
-- Update: o que o cliente envia para atualizar (campos opcionais)
-- Response: o que a API retorna (nunca inclui senha!)
-
-Por que separar schemas de models?
-- O model é o banco de dados. O schema é o contrato da API.
-- Evita vazar campos sensíveis (ex: senha_hash)
-- Permite ter formatos diferentes para entrada e saída
-"""
 import uuid
 from datetime import datetime
 from typing import Optional
@@ -27,10 +14,33 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class LoginResponse(BaseModel):
+    """Retornado no login — tokens ficam em cookies HttpOnly."""
+    tipo: str
+
+
 class TokenResponse(BaseModel):
     access_token: str
     refresh_token: str
     token_type: str = "bearer"
+
+
+class AdminSetupRequest(BaseModel):
+    nome: str
+    email: EmailStr
+    password: str
+    setup_key: str
+
+
+class TipoUpdateRequest(BaseModel):
+    tipo: str
+
+    @field_validator("tipo")
+    @classmethod
+    def validar_tipo(cls, v: str) -> str:
+        if v not in ("admin", "sindico", "porteiro", "morador"):
+            raise ValueError("Tipo inválido")
+        return v
 
 
 # ─────────────────────────── MORADOR ──────────────────────────
@@ -53,7 +63,7 @@ class MoradorBase(BaseModel):
 
 
 class MoradorCreate(MoradorBase):
-    unidade_id: uuid.UUID
+    unidade_id: Optional[uuid.UUID] = None
     password: str  # Senha em texto puro - será hasheada no service
 
 
@@ -65,12 +75,12 @@ class MoradorUpdate(BaseModel):
 
 class MoradorResponse(MoradorBase):
     id: uuid.UUID
-    unidade_id: uuid.UUID
+    unidade_id: Optional[uuid.UUID] = None
     foto_url: Optional[str] = None
     ativo: bool
     created_at: datetime
 
-    model_config = {"from_attributes": True}  # Permite converter SQLAlchemy model → schema
+    model_config = {"from_attributes": True}
 
 
 # ─────────────────────────── VISITANTE ────────────────────────
@@ -132,7 +142,7 @@ class AcessoQRCreate(BaseModel):
 
 class AcessoQRResponse(BaseModel):
     id: uuid.UUID
-    codigo_qr: str          # O código em base64 (imagem PNG)
+    codigo_qr: str       
     valido_de: datetime
     valido_ate: datetime
     usado: bool

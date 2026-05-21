@@ -115,8 +115,7 @@ export default function LoginPage() {
   };
 
   return (
-    // h-screen + overflow-hidden garante que o split ocupa exatamente a tela
-    // Sem classes dark: aqui — o fundo branco é fixo independente do tema do SO
+
     <div className="h-screen flex overflow-hidden">
 
       {/* ── Painel esquerdo — largura fixa, apenas desktop ── */}
@@ -131,7 +130,7 @@ export default function LoginPage() {
           </div>
           <div>
             <p className="text-white text-sm font-semibold leading-none">
-              Condomínio Digital
+              Condora
             </p>
             <p className="text-xs mt-0.5" style={{ color: "#6b7280" }}>
               Sistema de gestão
@@ -187,12 +186,11 @@ export default function LoginPage() {
               <Building2 className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="text-gray-900 text-sm font-semibold">Condomínio Digital</p>
+              <p className="text-gray-900 text-sm font-semibold">Condora</p>
               <p className="text-gray-400 text-xs">Sistema de gestão</p>
             </div>
           </div>
 
-          {/* Card branco que envolve o formulário */}
           <div
             className="rounded-2xl p-8"
             style={{
@@ -201,7 +199,6 @@ export default function LoginPage() {
               boxShadow: "0 1px 3px rgba(0,0,0,0.06)",
             }}
           >
-            {/* Cabeçalho */}
             <div className="mb-6">
               <h2 className="text-xl font-semibold text-gray-900 mb-1">
                 Bem-vindo de volta
@@ -211,7 +208,6 @@ export default function LoginPage() {
               </p>
             </div>
 
-            {/* Erro global de login */}
             {loginError && (
               <div
                 role="alert"
@@ -226,7 +222,6 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Sucesso */}
             {loginSuccess && (
               <div
                 role="status"
@@ -245,7 +240,6 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-4">
 
-              {/* E-mail */}
               <Field
                 label="E-mail"
                 error={touchedFields.email ? errors.email?.message : undefined}
@@ -278,7 +272,6 @@ export default function LoginPage() {
                 />
               </Field>
 
-              {/* Senha */}
               <Field
                 label="Senha"
                 error={touchedFields.password ? errors.password?.message : undefined}
@@ -334,7 +327,6 @@ export default function LoginPage() {
                 </div>
               </Field>
 
-              {/* Botão submit */}
               <button
                 type="submit"
                 disabled={isLoading || loginSuccess}

@@ -1,7 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { Users, UserCheck, Car, QrCode } from "lucide-react";
-import { moradorService, visitanteService } from "@/services";
+import { residentsService, visitorsService } from "@/services";
 
 // Componente de card de métrica reutilizável
 function MetricCard({
@@ -31,12 +31,12 @@ function MetricCard({
 export default function DashboardPage() {
   const { data: moradores = [] } = useQuery({
     queryKey: ["moradores"],
-    queryFn: () => moradorService.listar(),
+    queryFn: () => residentsService.list(),
   });
 
   const { data: visitantes = [] } = useQuery({
     queryKey: ["visitantes"],
-    queryFn: () => visitanteService.listar(),
+    queryFn: () => visitorsService.list(),
   });
 
   return (

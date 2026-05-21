@@ -1,68 +1,97 @@
 """
-Endpoints de autenticação: login e refresh token.
+Endpoints de autenticação: login, logout, refresh e perfil.
+Tokens em cookies HttpOnly — não retornados no body.
 """
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+import uuid
 
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.cookies import clear_auth_cookies, set_auth_cookies
+from app.core.deps import get_current_user
+from app.core.security import (
+    create_access_token,
+    create_refresh_token,
+    decode_token,
+    verify_password,
+)
 from app.db.database import get_db
 from app.models.models import Morador
-from app.schemas.schemas import LoginRequest, TokenResponse
-from app.core.security import verify_password, create_access_token, create_refresh_token, decode_token
+from app.schemas.schemas import LoginRequest, LoginResponse, MoradorResponse
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 
-@router.post("/login", response_model=TokenResponse)
-async def login(dados: LoginRequest, db: AsyncSession = Depends(get_db)):
-    """
-    Autentica o morador e retorna tokens JWT.
-    
-    O erro retornado é SEMPRE o mesmo ("credenciais inválidas"),
-    nunca "usuário não encontrado" ou "senha errada" separados.
-    Isso evita ataques de enumeração de usuários.
-    """
-    # Busca o morador pelo email
+@router.post("/login", response_model=LoginResponse)
+async def login(
+    dados: LoginRequest,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
     result = await db.execute(
         select(Morador).where(Morador.email == dados.email, Morador.ativo == True)
     )
     morador = result.scalar_one_or_none()
 
-    # Erro genérico intencional - não revela se o email existe
     credenciais_invalidas = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Credenciais inválidas",
-        headers={"WWW-Authenticate": "Bearer"},
     )
 
-    if not morador:
+    if not morador or not verify_password(dados.password, morador.senha_hash):
         raise credenciais_invalidas
 
-    if not verify_password(dados.password, morador.senha_hash):
-        raise credenciais_invalidas
+    access = create_access_token(str(morador.id), morador.tipo)
+    refresh = create_refresh_token(str(morador.id), morador.tipo)
+    set_auth_cookies(response, access, refresh, morador.tipo)
 
-    return TokenResponse(
-        access_token=create_access_token(str(morador.id)),
-        refresh_token=create_refresh_token(str(morador.id)),
-    )
+    return LoginResponse(tipo=morador.tipo)
 
 
-@router.post("/refresh", response_model=TokenResponse)
-async def refresh_token(refresh_token: str, db: AsyncSession = Depends(get_db)):
-    """Renova o access token usando o refresh token."""
-    payload = decode_token(refresh_token)
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(response: Response):
+    clear_auth_cookies(response)
 
+
+@router.post("/refresh", status_code=status.HTTP_204_NO_CONTENT)
+async def refresh_token(
+    request: Request,
+    response: Response,
+    db: AsyncSession = Depends(get_db),
+):
+    token = request.cookies.get("refresh_token")
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token ausente",
+        )
+
+    payload = decode_token(token)
     if not payload or payload.get("type") != "refresh":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Refresh token inválido")
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token inválido",
+        )
 
-    morador_id = payload.get("sub")
-    result = await db.execute(select(Morador).where(Morador.id == morador_id))
-    morador = result.scalar_one_or_none()
-
-    if not morador or not morador.ativo:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Usuário inativo")
-
-    return TokenResponse(
-        access_token=create_access_token(str(morador.id)),
-        refresh_token=create_refresh_token(str(morador.id)),
+    result = await db.execute(
+        select(Morador).where(
+            Morador.id == uuid.UUID(str(payload.get("sub"))),
+            Morador.ativo == True,
+        )
     )
+    morador = result.scalar_one_or_none()
+    if not morador:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Usuário inativo",
+        )
+
+    access = create_access_token(str(morador.id), morador.tipo)
+    refresh = create_refresh_token(str(morador.id), morador.tipo)
+    set_auth_cookies(response, access, refresh, morador.tipo)
+
+
+@router.get("/me", response_model=MoradorResponse)
+async def me(usuario: Morador = Depends(get_current_user)):
+    return usuario

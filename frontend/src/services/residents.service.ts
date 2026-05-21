@@ -2,7 +2,7 @@ import api from "@/lib/api";
 import type { Resident, ResidentCreate } from "@/types";
 
 export const residentsService = {
-  list: async (params?: { page?: number; search?: string }): Promise<Resident[]> => {
+  list: async (params?: { page?: number; busca?: string }): Promise<Resident[]> => {
     const { data } = await api.get<Resident[]>("/moradores", { params });
     return data;
   },

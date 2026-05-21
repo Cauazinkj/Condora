@@ -4,20 +4,29 @@ Endpoints de visitantes e geração de QR Code de acesso.
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.ext.asyncio import AsyncSession
+from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.deps import get_current_user, require_porteiro, require_residente
 from app.db.database import get_db
-from app.models.models import Visitante, LogAcesso
-from app.schemas.schemas import VisitanteCreate, VisitanteResponse, AcessoQRCreate, AcessoQRResponse
+from app.models.models import LogAcesso, Morador, Visitante
+from app.schemas.schemas import AcessoQRCreate, AcessoQRResponse, VisitanteCreate, VisitanteResponse
 from app.services.qr_service import QRCodeService
 
 router = APIRouter(prefix="/visitantes", tags=["Visitantes & Acesso QR"])
 
 
+class ValidarQRRequest(BaseModel):
+    codigo: str
+
+
 @router.post("/", response_model=VisitanteResponse, status_code=status.HTTP_201_CREATED)
-async def cadastrar_visitante(dados: VisitanteCreate, db: AsyncSession = Depends(get_db)):
-    """Cadastra um novo visitante."""
+async def cadastrar_visitante(
+    dados: VisitanteCreate,
+    db: AsyncSession = Depends(get_db),
+    _user: Morador = Depends(get_current_user),
+):
     visitante = Visitante(**dados.model_dump())
     db.add(visitante)
     await db.flush()
@@ -26,7 +35,10 @@ async def cadastrar_visitante(dados: VisitanteCreate, db: AsyncSession = Depends
 
 
 @router.get("/", response_model=list[VisitanteResponse])
-async def listar_visitantes(db: AsyncSession = Depends(get_db)):
+async def listar_visitantes(
+    db: AsyncSession = Depends(get_db),
+    _user: Morador = Depends(get_current_user),
+):
     resultado = await db.execute(select(Visitante))
     return resultado.scalars().all()
 
@@ -36,33 +48,33 @@ async def gerar_qrcode(
     visitante_id: uuid.UUID,
     dados: AcessoQRCreate,
     db: AsyncSession = Depends(get_db),
-    # TODO: extrair morador_id do JWT (próxima etapa)
-    morador_id: uuid.UUID = None,
+    morador: Morador = Depends(require_residente),
 ):
-    """
-    Gera um QR Code temporário para o visitante acessar o condomínio.
-    O morador autoriza via app, o visitante apresenta o QR na portaria.
-    """
+    if morador.unidade_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Usuário sem unidade vinculada não pode autorizar visitas",
+        )
+
     resultado = await db.execute(select(Visitante).where(Visitante.id == visitante_id))
     visitante = resultado.scalar_one_or_none()
 
     if not visitante:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Visitante não encontrado")
 
-    acesso = await QRCodeService.criar_acesso_qr(db, dados, morador_id)
+    acesso = await QRCodeService.criar_acesso_qr(db, dados, morador.id)
     await db.refresh(acesso)
     return acesso
 
 
 @router.post("/validar-qr")
-async def validar_qrcode(codigo: str, db: AsyncSession = Depends(get_db)):
-    """
-    Endpoint usado pela portaria para validar um QR Code.
-    Registra o acesso no log automaticamente.
-    """
-    resultado = await QRCodeService.validar_qr(db, codigo)
+async def validar_qrcode(
+    body: ValidarQRRequest,
+    db: AsyncSession = Depends(get_db),
+    _porteiro: Morador = Depends(require_porteiro),
+):
+    resultado = await QRCodeService.validar_qr(db, body.codigo)
 
-    # Registra o evento no log de acessos (seja válido ou não)
     log = LogAcesso(
         visitante_id=resultado.get("visitante_id"),
         tipo_acesso="qr_code",

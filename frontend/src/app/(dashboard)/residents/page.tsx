@@ -6,8 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import { Plus, Search, X, Loader2, UserCircle } from "lucide-react";
-import { moradorService } from "@/services";
-import type { MoradorCreate } from "@/types";
+import { residentsService } from "@/services";
+import type { ResidentCreate } from "@/types";
 
 const moradorSchema = z.object({
   nome: z.string().min(3, "Nome muito curto"),
@@ -28,11 +28,11 @@ export default function MoradoresPage() {
 
   const { data: moradores = [], isLoading } = useQuery({
     queryKey: ["moradores", busca],
-    queryFn: () => moradorService.listar({ busca }),
+    queryFn: () => residentsService.list({ busca }),
   });
 
   const { mutate: criarMorador, isPending } = useMutation({
-    mutationFn: (data: MoradorCreate) => moradorService.criar(data),
+    mutationFn: (data: ResidentCreate) => residentsService.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["moradores"] });
       toast.success("Morador cadastrado com sucesso!");
