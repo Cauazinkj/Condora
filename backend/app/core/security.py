@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -23,18 +24,39 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
 def create_access_token(
     subject: str | Any,
     tipo: str,
+    condominio_id: str | None = None,
     expires_delta: timedelta | None = None,
 ) -> str:
     expire = datetime.now(timezone.utc) + (
         expires_delta or timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     )
-    payload = {"sub": str(subject), "tipo": tipo, "exp": expire, "type": "access"}
+    payload: dict[str, Any] = {
+        "sub": str(subject),
+        "tipo": tipo,
+        "exp": expire,
+        "type": "access",
+        "jti": str(uuid.uuid4()),
+    }
+    if condominio_id:
+        payload["condominio_id"] = str(condominio_id)
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
-def create_refresh_token(subject: str | Any, tipo: str) -> str:
+def create_refresh_token(
+    subject: str | Any,
+    tipo: str,
+    condominio_id: str | None = None,
+) -> str:
     expire = datetime.now(timezone.utc) + timedelta(days=settings.REFRESH_TOKEN_EXPIRE_DAYS)
-    payload = {"sub": str(subject), "tipo": tipo, "exp": expire, "type": "refresh"}
+    payload: dict[str, Any] = {
+        "sub": str(subject),
+        "tipo": tipo,
+        "exp": expire,
+        "type": "refresh",
+        "jti": str(uuid.uuid4()),
+    }
+    if condominio_id:
+        payload["condominio_id"] = str(condominio_id)
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 

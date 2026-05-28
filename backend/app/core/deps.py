@@ -5,6 +5,7 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import redis as redis_client
 from app.core.security import decode_token
 from app.db.database import get_db
 from app.models.models import Morador
@@ -38,6 +39,13 @@ async def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Token inválido ou expirado",
+        )
+
+    jti = payload.get("jti")
+    if jti and await redis_client.is_blacklisted(jti):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sessão encerrada",
         )
 
     try:

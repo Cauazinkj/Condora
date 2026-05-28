@@ -25,9 +25,9 @@ class ValidarQRRequest(BaseModel):
 async def cadastrar_visitante(
     dados: VisitanteCreate,
     db: AsyncSession = Depends(get_db),
-    _user: Morador = Depends(get_current_user),
+    usuario: Morador = Depends(get_current_user),
 ):
-    visitante = Visitante(**dados.model_dump())
+    visitante = Visitante(**dados.model_dump(), condominio_id=usuario.condominio_id)
     db.add(visitante)
     await db.flush()
     await db.refresh(visitante)
@@ -37,9 +37,12 @@ async def cadastrar_visitante(
 @router.get("/", response_model=list[VisitanteResponse])
 async def listar_visitantes(
     db: AsyncSession = Depends(get_db),
-    _user: Morador = Depends(get_current_user),
+    usuario: Morador = Depends(get_current_user),
 ):
-    resultado = await db.execute(select(Visitante))
+    query = select(Visitante)
+    if usuario.tipo != "admin":
+        query = query.where(Visitante.condominio_id == usuario.condominio_id)
+    resultado = await db.execute(query)
     return resultado.scalars().all()
 
 
@@ -76,6 +79,7 @@ async def validar_qrcode(
     resultado = await QRCodeService.validar_qr(db, body.codigo)
 
     log = LogAcesso(
+        condominio_id=_porteiro.condominio_id,
         visitante_id=resultado.get("visitante_id"),
         tipo_acesso="qr_code",
         direcao="entrada",

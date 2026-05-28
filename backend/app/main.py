@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.core import redis as redis_client
 from app.core.config import get_settings
 from app.db.database import engine, Base
 from app.api.v1.endpoints import admin, auth, moradores, visitantes
@@ -15,8 +16,11 @@ async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
+    await redis_client.get_redis()
+
     yield
 
+    await redis_client.close_redis()
     await engine.dispose()
 
 
