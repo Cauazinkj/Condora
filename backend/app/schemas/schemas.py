@@ -15,7 +15,6 @@ class LoginRequest(BaseModel):
 
 
 class LoginResponse(BaseModel):
-    """Retornado no login — tokens ficam em cookies HttpOnly."""
     tipo: str
 
 
@@ -55,7 +54,6 @@ class MoradorBase(BaseModel):
     @field_validator("cpf")
     @classmethod
     def validar_cpf(cls, v: str) -> str:
-        # Remove formatação e valida tamanho
         cpf = re.sub(r"[^0-9]", "", v)
         if len(cpf) != 11:
             raise ValueError("CPF deve ter 11 dígitos")
@@ -64,7 +62,8 @@ class MoradorBase(BaseModel):
 
 class MoradorCreate(MoradorBase):
     unidade_id: Optional[uuid.UUID] = None
-    password: str  # Senha em texto puro - será hasheada no service
+    condominio_id: Optional[uuid.UUID] = None 
+    password: str
 
 
 class MoradorUpdate(BaseModel):
@@ -76,6 +75,7 @@ class MoradorUpdate(BaseModel):
 class MoradorResponse(MoradorBase):
     id: uuid.UUID
     unidade_id: Optional[uuid.UUID] = None
+    condominio_id: Optional[uuid.UUID] = None
     foto_url: Optional[str] = None
     ativo: bool
     created_at: datetime
@@ -192,7 +192,6 @@ class CondominioResponse(CondominioBase):
 # ─────────────────────────── PAGINAÇÃO ────────────────────────
 
 class PaginatedResponse(BaseModel):
-    """Schema genérico de paginação para listagens."""
     total: int
     page: int
     per_page: int

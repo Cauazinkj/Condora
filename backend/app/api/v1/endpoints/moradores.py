@@ -1,6 +1,3 @@
-"""
-Endpoints de moradores - CRUD com RBAC.
-"""
 import uuid
 from typing import Optional
 
@@ -11,23 +8,63 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.deps import get_current_user, require_admin, require_sindico
 from app.core.security import hash_password
 from app.db.database import get_db
-from app.models.models import Morador
+from app.models.models import Bloco, Morador, Unidade
 from app.schemas.schemas import MoradorCreate, MoradorResponse, MoradorUpdate
 
 router = APIRouter(prefix="/moradores", tags=["Moradores"])
 
 
-def _validar_unidade_para_tipo(tipo: str, unidade_id: uuid.UUID | None) -> None:
-    if tipo in ("admin", "porteiro") and unidade_id is not None:
+def _validar_unidade_para_tipo(
+    tipo: str,
+    unidade_id: uuid.UUID | None,
+    condominio_id: uuid.UUID | None,
+) -> None:
+    if tipo == "admin" and unidade_id is not None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Admin e porteiro não devem ter unidade_id",
+            detail="Admin não deve ter unidade_id",
         )
+    if tipo == "porteiro":
+        if unidade_id is not None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Porteiro não deve ter unidade_id",
+            )
+        if condominio_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Porteiro precisa de condominio_id",
+            )
     if tipo in ("morador", "sindico") and unidade_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Morador e síndico precisam de unidade_id",
         )
+
+
+async def _resolver_condominio_id(
+    tipo: str,
+    unidade_id: uuid.UUID | None,
+    condominio_id_input: uuid.UUID | None,
+    db: AsyncSession,
+) -> uuid.UUID | None:
+    if tipo in ("morador", "sindico"):
+        unidade = await db.get(Unidade, unidade_id)
+        if not unidade:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unidade não encontrada")
+        bloco = await db.get(Bloco, unidade.bloco_id)
+        if not bloco:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bloco não encontrado")
+        return bloco.condominio_id
+    if tipo == "porteiro":
+        return condominio_id_input
+    return None
+
+
+def _mesmo_condominio(usuario: Morador, alvo: Morador) -> bool:
+    if usuario.tipo == "admin":
+        return True
+    return usuario.condominio_id == alvo.condominio_id
 
 
 @router.get("/me", response_model=MoradorResponse)
@@ -41,7 +78,7 @@ async def criar_morador(
     db: AsyncSession = Depends(get_db),
     _admin: Morador = Depends(require_admin),
 ):
-    _validar_unidade_para_tipo(dados.tipo, dados.unidade_id)
+    _validar_unidade_para_tipo(dados.tipo, dados.unidade_id, dados.condominio_id)
 
     resultado = await db.execute(
         select(Morador).where(
@@ -54,7 +91,12 @@ async def criar_morador(
             detail="CPF ou e-mail já cadastrado",
         )
 
+    condominio_id = await _resolver_condominio_id(
+        dados.tipo, dados.unidade_id, dados.condominio_id, db
+    )
+
     morador = Morador(
+        condominio_id=condominio_id,
         unidade_id=dados.unidade_id,
         nome=dados.nome,
         cpf=dados.cpf,
@@ -72,13 +114,16 @@ async def criar_morador(
 @router.get("/", response_model=list[MoradorResponse])
 async def listar_moradores(
     db: AsyncSession = Depends(get_db),
-    _user: Morador = Depends(require_sindico),
+    usuario: Morador = Depends(require_sindico),
     page: int = Query(default=1, ge=1),
     per_page: int = Query(default=20, ge=1, le=100),
     ativo: Optional[bool] = Query(default=True),
     busca: Optional[str] = Query(default=None, description="Busca por nome ou CPF"),
 ):
     query = select(Morador).where(Morador.ativo == ativo)
+
+    if usuario.tipo != "admin":
+        query = query.where(Morador.condominio_id == usuario.condominio_id)
 
     if busca:
         query = query.where(
@@ -105,6 +150,9 @@ async def buscar_morador(
     if not morador:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
 
+    if not _mesmo_condominio(usuario, morador):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
+
     return morador
 
 
@@ -123,6 +171,9 @@ async def atualizar_morador(
 
     if not morador:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
+
+    if not _mesmo_condominio(usuario, morador):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
 
     campos_atualizados = dados.model_dump(exclude_unset=True)
     for campo, valor in campos_atualizados.items():

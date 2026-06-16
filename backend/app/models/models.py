@@ -58,6 +58,9 @@ class Morador(Base):
     __tablename__ = "moradores"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    condominio_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True, index=True
+    )
     unidade_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("unidades.id"), nullable=True
     )
@@ -98,6 +101,9 @@ class Visitante(Base):
     __tablename__ = "visitantes"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    condominio_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True, index=True
+    )
     nome: Mapped[str] = mapped_column(String(200), nullable=False)
     cpf: Mapped[str | None] = mapped_column(String(14))
     telefone: Mapped[str | None] = mapped_column(String(20))
