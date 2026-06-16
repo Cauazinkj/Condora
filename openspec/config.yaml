@@ -1,0 +1,66 @@
+schema: spec-driven
+
+context: |
+  # Condora — Gestão Condominial (MVP)
+
+  Produto web full-stack para condomínios: moradores, visitantes e controle de acesso via QR Code.
+  Orientado a SaaS; isolamento multi-tenant em construção no backend.
+
+  ## Stack
+  - Backend: Python 3.12, FastAPI 0.111, SQLAlchemy 2 async, Alembic, PostgreSQL 16
+  - Cache: Redis 7 (blacklist JWT + rate limit de login) — obrigatório em produção
+  - Frontend: Next.js 16, React 18, TypeScript, Tailwind, TanStack Query, Axios, Zod
+  - Infra local: Docker Compose (db, redis, backend, frontend)
+
+  ## Estrutura do monorepo
+  - backend/app/api/v1/endpoints/ — rotas HTTP (auth, admin, moradores, visitantes)
+  - backend/app/core/ — config, security, deps, redis, cookies
+  - backend/app/models/ — entidades SQLAlchemy
+  - backend/app/services/ — lógica de negócio (QR Code)
+  - frontend/src/app/ — páginas por papel (auth, dashboard, portaria, morador, admin)
+  - frontend/src/services/ — clientes API
+  - frontend/src/middleware.ts — RBAC no frontend
+
+  ## Papéis (RBAC)
+  admin | sindico | porteiro | morador
+
+  ## Convenções
+  - API base: /api/v1
+  - Auth via cookies HttpOnly (access_token, refresh_token, user_tipo)
+  - Tokens JWT com claims: sub, tipo, type, jti, exp, condominio_id
+  - Soft delete de moradores: campo ativo=false
+  - Admin ignora filtro de tenant; demais papéis filtram por condominio_id
+  - Em dev, main.py usa create_all; em produção usar apenas alembic upgrade head
+  - Nome do produto: Condora (README legado: Condomínio Digital / condominio-mvp)
+
+  ## URLs locais (Docker)
+  - Frontend: http://localhost:3000
+  - API: http://localhost:8001
+  - Swagger: http://localhost:8001/docs
+
+  ## Equipe
+  - 1 desenvolvedor (Cauã de Paula)
+
+  ## Débitos técnicos conhecidos
+  - Model LogAcesso sem campo condominio_id (migration 002 já adiciona na tabela)
+  - Frontend sem awareness de condominio_id nos types/services
+  - Páginas placeholder: visitors, vehicles, access-control
+  - Testes: cobertura mínima (apenas QRCodeService)
+
+rules:
+  proposal:
+    - Identificar papéis afetados (admin, sindico, porteiro, morador)
+    - Declarar impacto em tenant isolation (condominio_id)
+    - Indicar se Redis ou migrations são necessários
+  specs:
+    - Usar formato Requirement + Scenario (#### Scenario:)
+    - Usar SHALL/MUST para comportamento obrigatório
+    - Cenários em Given/When/Then quando aplicável
+    - Referir rotas como /api/v1/... e páginas como /residents, /portaria, etc.
+  design:
+    - Seguir padrões existentes em backend/app/core/deps.py e frontend/src/services/
+    - Preferir alterações mínimas; não reimplementar o que já existe
+    - Documentar impacto em JWT, Redis e migrations quando relevante
+  tasks:
+    - Separar tarefas backend, frontend e migrations
+    - Incluir verificação manual no Swagger e na UI afetada

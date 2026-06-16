@@ -1,0 +1,22 @@
+---
+description: OpenSpec workflow commands available in this project
+alwaysApply: true
+---
+
+# OpenSpec (Condora)
+
+This project uses OpenSpec for spec-driven development. Specs live in `openspec/specs/`.
+
+## Slash commands (type `/` in Agent chat)
+
+| Command | Use for |
+|---------|---------|
+| `/opsx-propose` | Create change + proposal, design, specs, tasks |
+| `/opsx-explore` | Think through ideas before committing |
+| `/opsx-apply` | Implement tasks from a change |
+| `/opsx-sync` | Merge delta specs into main specs |
+| `/opsx-archive` | Finish and archive a completed change |
+
+CLI wrapper (no global Node required): `.\scripts\openspec.ps1 list`
+
+If commands do not appear in the menu, type the full name manually (e.g. `/opsx-propose`) or reload the window: `Ctrl+Shift+P` → `Developer: Reload Window`.

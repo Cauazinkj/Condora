@@ -1,0 +1,97 @@
+# Frontend Specification
+
+## Purpose
+
+Next.js web application providing role-based interfaces for Condora. Public landing and login; authenticated areas segmented by user role via middleware and layout groups.
+
+## Requirements
+
+### Requirement: Landing page
+
+The system SHALL expose a public marketing landing page at `/` with product information and contact form.
+
+#### Scenario: Anonymous visitor
+
+- **GIVEN** an unauthenticated user
+- **WHEN** the user navigates to `/`
+- **THEN** the landing page SHALL render without requiring login
+
+### Requirement: Role-based home redirect
+
+After login, users SHALL be redirected to a home route based on their role.
+
+| Role | Home route |
+|------|------------|
+| admin | `/admin/condominios` |
+| sindico | `/overview` |
+| porteiro | `/portaria` |
+| morador | `/minha-unidade` |
+
+#### Scenario: Sindico login redirect
+
+- **GIVEN** a sindico logs in successfully
+- **WHEN** authentication completes
+- **THEN** the browser SHALL navigate to `/overview`
+
+### Requirement: Dashboard for sindico and admin
+
+Authenticated sindicos and admins SHALL access dashboard routes: `/overview`, `/residents`, `/visitors`, `/vehicles`, `/access-control`.
+
+#### Scenario: Overview metrics
+
+- **GIVEN** an authenticated sindico on `/overview`
+- **WHEN** the page loads
+- **THEN** metrics for moradores and visitantes SHALL be fetched from the API
+
+### Requirement: Implemented vs placeholder pages
+
+The frontend SHALL distinguish between fully implemented pages and placeholders.
+
+| Route | Status |
+|-------|--------|
+| `/` | Implemented |
+| `/login` | Implemented |
+| `/overview` | Implemented |
+| `/residents` | Implemented |
+| `/portaria` | Implemented |
+| `/visitors` | Placeholder |
+| `/vehicles` | Placeholder |
+| `/access-control` | Placeholder |
+| `/admin/condominios` | Shell only |
+| `/minha-unidade` | Shell only |
+
+#### Scenario: Agent implements visitors page
+
+- **GIVEN** `/visitors` is currently a placeholder
+- **WHEN** a change proposes visitors UI work
+- **THEN** the change SHALL use delta specs with ADDED requirements, not assume the UI already exists
+
+### Requirement: API client layer
+
+Frontend API calls SHALL go through `frontend/src/lib/api.ts` (Axios) and domain services in `frontend/src/services/`.
+
+#### Scenario: Service calls backend
+
+- **GIVEN** `residentsService.list()` is called
+- **WHEN** the user is authenticated with valid cookies
+- **THEN** the request SHALL be sent to `/api/v1/moradores` with credentials included
+
+### Requirement: Auth hook
+
+The `useAuth` hook SHALL manage login, logout, session loading via `authService.me()` and expose `user`, `isAuthenticated`, `isLoading`, `isChecking`.
+
+#### Scenario: Session restore on page load
+
+- **GIVEN** valid auth cookies exist
+- **WHEN** a protected page mounts and calls `useAuth`
+- **THEN** `user` SHALL be populated from `GET /api/v1/auth/me`
+
+### Requirement: Data fetching with TanStack Query
+
+List and mutation operations on implemented pages SHALL use TanStack Query for caching and invalidation.
+
+#### Scenario: Create morador invalidates list
+
+- **GIVEN** the moradores list is cached
+- **WHEN** a new morador is created successfully
+- **THEN** the `["moradores"]` query SHALL be invalidated and refetched
