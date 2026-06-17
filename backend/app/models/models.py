@@ -136,6 +136,9 @@ class LogAcesso(Base):
     __tablename__ = "logs_acesso"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    condominio_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True, index=True
+    )
     morador_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("moradores.id"), nullable=True)
     visitante_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("visitantes.id"), nullable=True)
     veiculo_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("veiculos.id"), nullable=True)
