@@ -13,6 +13,7 @@ export interface Resident {
 
 export interface ResidentCreate {
   unidade_id?: string | null;
+  condominio_id?: string | null;
   nome: string;
   cpf: string;
   email: string;

@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core import redis as redis_client
 from app.core.config import get_settings
 from app.db.database import engine, Base
-from app.api.v1.endpoints import admin, auth, moradores, visitantes
+from app.api.v1.endpoints import admin, auth, condominios, moradores, portaria, visitantes
 
 settings = get_settings()
 
@@ -28,9 +28,10 @@ app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     description="API do Sistema de Gestão Condominial - MVP",
-    docs_url="/docs",        
-    redoc_url="/redoc",      
+    docs_url="/docs",
+    redoc_url="/redoc",
     lifespan=lifespan,
+    redirect_slashes=False,
 )
 
 app.add_middleware(
@@ -44,7 +45,9 @@ app.add_middleware(
 PREFIX = "/api/v1"
 app.include_router(auth.router, prefix=PREFIX)
 app.include_router(admin.router, prefix=PREFIX)
+app.include_router(condominios.router, prefix=PREFIX)
 app.include_router(moradores.router, prefix=PREFIX)
+app.include_router(portaria.router, prefix=PREFIX)
 app.include_router(visitantes.router, prefix=PREFIX)
 
 

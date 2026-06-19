@@ -35,8 +35,9 @@ The system SHALL expose `POST /api/v1/visitantes/{id}/qrcode` restricted to mora
 
 - **GIVEN** an authenticated morador with a linked `unidade_id`
 - **WHEN** `POST /api/v1/visitantes/{id}/qrcode` is sent with valid `AcessoQRCreate` data
-- **THEN** an `AcessoQR` record SHALL be created with a unique `codigo_qr`
-- **AND** the response SHALL include QR data (`AcessoQRResponse`)
+- **THEN** an `AcessoQR` record SHALL be created with a unique `token_acesso` (UUID)
+- **AND** the QR image SHALL encode the `token_acesso` string
+- **AND** the response SHALL include `token_acesso`, QR image data and validity window
 
 #### Scenario: User without unit tries to authorize
 
@@ -51,45 +52,57 @@ The system SHALL expose `POST /api/v1/visitantes/validar-qr` restricted to porte
 #### Scenario: Valid QR code
 
 - **GIVEN** an authenticated porteiro
-- **AND** a QR code that is valid, not expired and not yet used
-- **WHEN** `POST /api/v1/visitantes/validar-qr` is sent with `{ "codigo": "<token>" }`
+- **AND** a QR token that is valid, not expired and not yet used
+- **WHEN** `POST /api/v1/visitantes/validar-qr` is sent with `{ "codigo": "<token_acesso>" }`
 - **THEN** the response SHALL indicate `valido: true`
-- **AND** a `LogAcesso` with `status=permitido` SHALL be recorded
+- **AND** include visitor name and destination unit information
+- **AND** a `LogAcesso` with `status=permitido` SHALL be recorded with the porteiro's `condominio_id`
 
 #### Scenario: Expired or used QR code
 
-- **GIVEN** an expired or already used QR code
+- **GIVEN** an expired or already used QR token
 - **WHEN** validation is attempted
 - **THEN** the response SHALL indicate `valido: false` with a reason
 - **AND** a `LogAcesso` with `status=negado` SHALL be recorded
 
 ### Requirement: QR code generation service
 
-The `QRCodeService` SHALL generate QR images as base64-encoded PNG strings from access tokens.
+The `QRCodeService` SHALL generate QR images encoding the access token and validate lookups by `token_acesso`.
 
-#### Scenario: QR image generation
+#### Scenario: QR image encodes token
 
-- **GIVEN** a valid access token string
-- **WHEN** `QRCodeService.gerar_imagem_qr(token)` is called
-- **THEN** a non-empty base64 string SHALL be returned
+- **GIVEN** a newly created access with `token_acesso`
+- **WHEN** `QRCodeService.gerar_imagem_qr(token_acesso)` is called
+- **THEN** a non-empty base64 PNG string SHALL be returned encoding that token
 
-### Requirement: Frontend portaria page
+#### Scenario: Validation looks up by token
 
-The frontend `/portaria` page SHALL allow porteiros to paste or scan QR codes and display validation results.
+- **GIVEN** a submitted code matching an existing `token_acesso`
+- **WHEN** `QRCodeService.validar_qr` is called
+- **THEN** the access record SHALL be found and validated by business rules
 
-#### Scenario: Porteiro validates from UI
+### Requirement: Frontend visitors management
 
-- **GIVEN** an authenticated porteiro on `/portaria`
-- **WHEN** the user submits a QR code
-- **THEN** the UI SHALL call `POST /api/v1/visitantes/validar-qr`
-- **AND** display success or failure with the returned reason
+The frontend SHALL provide UI to list visitantes, register new visitors, and generate QR codes.
 
-### Requirement: Frontend visitors page (pending)
-
-The frontend `/visitors` page SHALL provide UI to list visitantes and generate QR codes. This behavior is NOT YET implemented in the current codebase.
-
-#### Scenario: Future visitors management UI
+#### Scenario: Sindico manages visitors
 
 - **GIVEN** an authenticated sindico on `/visitors`
-- **WHEN** the page is fully implemented
+- **WHEN** the page loads
 - **THEN** the user SHALL be able to register visitantes and generate QR codes via `visitorsService`
+
+#### Scenario: Morador manages visitors
+
+- **GIVEN** an authenticated morador on `/minha-unidade/visitantes`
+- **WHEN** the page loads
+- **THEN** the user SHALL be able to register visitantes and generate QR codes for their unit via `visitorsService`
+
+### Requirement: QR camera scanning at portaria (pending)
+
+The frontend `/portaria/validar` page SHALL support camera-based QR scanning in addition to manual token paste. **This behavior is NOT YET implemented** — validation currently works by pasting the `token_acesso` UUID or via USB keyboard-wedge scanners.
+
+#### Scenario: Future camera scan
+
+- **GIVEN** an authenticated porteiro on `/portaria/validar`
+- **WHEN** the user activates the camera scanner
+- **THEN** the UI SHALL decode the QR image and submit the embedded `token_acesso` for validation

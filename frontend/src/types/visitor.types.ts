@@ -23,7 +23,8 @@ export interface QRAccessCreate {
 
 export interface QRAccessResponse {
   id: string;
-  codigo_qr: string;
+  token_acesso: string;
+  imagem_qr_base64: string;
   valido_de: string;
   valido_ate: string;
   usado: boolean;

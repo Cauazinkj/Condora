@@ -62,8 +62,15 @@ class MoradorBase(BaseModel):
 
 class MoradorCreate(MoradorBase):
     unidade_id: Optional[uuid.UUID] = None
-    condominio_id: Optional[uuid.UUID] = None 
+    condominio_id: Optional[uuid.UUID] = None
     password: str
+
+    @field_validator("unidade_id", "condominio_id", mode="before")
+    @classmethod
+    def vazio_para_none(cls, v: object) -> object:
+        if v == "":
+            return None
+        return v
 
 
 class MoradorUpdate(BaseModel):
@@ -142,13 +149,32 @@ class AcessoQRCreate(BaseModel):
 
 class AcessoQRResponse(BaseModel):
     id: uuid.UUID
-    codigo_qr: str       
+    token_acesso: uuid.UUID
+    imagem_qr_base64: str
     valido_de: datetime
     valido_ate: datetime
     usado: bool
     visitante: VisitanteResponse
 
-    model_config = {"from_attributes": True}
+
+class ValidarQRVisitanteBrief(BaseModel):
+    id: uuid.UUID
+    nome: str
+    cpf: Optional[str] = None
+
+
+class ValidarQRUnidadeBrief(BaseModel):
+    numero: str
+    bloco: str
+
+
+class ValidarQRResponse(BaseModel):
+    valido: bool
+    motivo: Optional[str] = None
+    visitante: Optional[ValidarQRVisitanteBrief] = None
+    unidade: Optional[ValidarQRUnidadeBrief] = None
+    visitante_id: Optional[uuid.UUID] = None
+    unidade_destino_id: Optional[uuid.UUID] = None
 
 
 # ─────────────────────────── LOG ACESSO ───────────────────────
@@ -160,10 +186,25 @@ class LogAcessoResponse(BaseModel):
     status: str
     observacao: Optional[str] = None
     data_hora: datetime
+    visitante_id: Optional[uuid.UUID] = None
     morador: Optional[MoradorResponse] = None
     visitante: Optional[VisitanteResponse] = None
 
     model_config = {"from_attributes": True}
+
+
+class PortariaResumoResponse(BaseModel):
+    permitidos_hoje: int
+    negados_hoje: int
+
+
+class PortariaAcessoRecente(BaseModel):
+    id: uuid.UUID
+    data_hora: datetime
+    status: str
+    observacao: Optional[str] = None
+    visitante_nome: Optional[str] = None
+    tipo_acesso: str
 
 
 # ─────────────────────────── CONDOMÍNIO ───────────────────────
@@ -187,6 +228,75 @@ class CondominioResponse(CondominioBase):
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class BlocoCreate(BaseModel):
+    nome: str
+    total_andares: int = 1
+
+
+class BlocoResponse(BaseModel):
+    id: uuid.UUID
+    condominio_id: uuid.UUID
+    nome: str
+    total_andares: int
+
+    model_config = {"from_attributes": True}
+
+
+class UnidadeCreate(BaseModel):
+    numero: str
+    tipo: str = "apartamento"
+    andar: int = 0
+
+
+class UnidadeResponse(BaseModel):
+    id: uuid.UUID
+    bloco_id: uuid.UUID
+    numero: str
+    tipo: str
+    andar: int
+
+    model_config = {"from_attributes": True}
+
+
+class UnidadeBrief(BaseModel):
+    id: uuid.UUID
+    numero: str
+    andar: int
+    tipo: str
+
+    model_config = {"from_attributes": True}
+
+
+class BlocoWithUnidadesResponse(BlocoResponse):
+    unidades: list[UnidadeBrief] = []
+
+
+class UnidadeListItem(BaseModel):
+    id: uuid.UUID
+    numero: str
+    andar: int
+    tipo: str
+    bloco_id: uuid.UUID
+    bloco_nome: str
+    condominio_id: uuid.UUID
+    condominio_nome: str
+
+
+class CondominioOnboardRequest(BaseModel):
+    condominio: CondominioCreate
+    bloco_nome: str = "Bloco A"
+    bloco_andares: int = 1
+    unidade_numero: str
+    unidade_andar: int = 1
+    unidade_tipo: str = "apartamento"
+
+
+class CondominioOnboardResponse(BaseModel):
+    condominio: CondominioResponse
+    bloco: BlocoResponse
+    unidade: UnidadeResponse
 
 
 # ─────────────────────────── PAGINAÇÃO ────────────────────────

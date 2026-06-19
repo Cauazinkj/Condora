@@ -72,7 +72,7 @@ async def meu_perfil(usuario: Morador = Depends(get_current_user)):
     return usuario
 
 
-@router.post("/", response_model=MoradorResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=MoradorResponse, status_code=status.HTTP_201_CREATED)
 async def criar_morador(
     dados: MoradorCreate,
     db: AsyncSession = Depends(get_db),
@@ -111,7 +111,7 @@ async def criar_morador(
     return morador
 
 
-@router.get("/", response_model=list[MoradorResponse])
+@router.get("", response_model=list[MoradorResponse])
 async def listar_moradores(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(require_sindico),

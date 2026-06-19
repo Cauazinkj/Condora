@@ -42,9 +42,8 @@ context: |
   - 1 desenvolvedor (Cauã de Paula)
 
   ## Débitos técnicos conhecidos
-  - Model LogAcesso sem campo condominio_id (migration 002 já adiciona na tabela)
   - Frontend sem awareness de condominio_id nos types/services
-  - Páginas placeholder: visitors, vehicles, access-control
+  - Páginas placeholder: vehicles, access-control
   - Testes: cobertura mínima (apenas QRCodeService)
 
 rules:

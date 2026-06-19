@@ -120,7 +120,10 @@ class AcessoQR(Base):
     visitante_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("visitantes.id"), nullable=False)
     unidade_destino_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("unidades.id"), nullable=False)
     morador_autorizador_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("moradores.id"), nullable=False)
-    codigo_qr: Mapped[str] = mapped_column(String(500), unique=True, nullable=False)
+    token_acesso: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, nullable=True
+    )
+    codigo_qr: Mapped[str | None] = mapped_column(String(500), unique=True, nullable=True)
     valido_de: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     valido_ate: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     usado: Mapped[bool] = mapped_column(Boolean, default=False)

@@ -34,3 +34,13 @@ def test_gerar_imagem_qr_dados_diferentes_geram_qrs_diferentes():
     qr1 = QRCodeService.gerar_imagem_qr("token-um")
     qr2 = QRCodeService.gerar_imagem_qr("token-dois")
     assert qr1 != qr2
+
+
+def test_gerar_imagem_qr_codifica_token_uuid():
+    """Token UUID usado na portaria deve gerar imagem válida."""
+    import uuid
+
+    token = str(uuid.uuid4())
+    resultado = QRCodeService.gerar_imagem_qr(token)
+    assert isinstance(resultado, str)
+    assert len(resultado) > 100

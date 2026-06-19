@@ -34,7 +34,8 @@ interface SidebarProps {
 export function Sidebar({ variant = "sindico" }: SidebarProps) {
   const pathname = usePathname();
   const { logout, user } = useAuth();
-  const navItems = variant === "admin" ? adminNavItems : sindicoNavItems;
+  const isAdmin = user?.tipo === "admin" || variant === "admin";
+  const navItems = isAdmin ? adminNavItems : sindicoNavItems;
 
   return (
     <aside className="w-64 bg-white border-r border-gray-200 flex flex-col h-full shrink-0">

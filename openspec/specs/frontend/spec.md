@@ -33,6 +33,12 @@ After login, users SHALL be redirected to a home route based on their role.
 - **WHEN** authentication completes
 - **THEN** the browser SHALL navigate to `/overview`
 
+#### Scenario: Porteiro login redirect
+
+- **GIVEN** a porteiro logs in successfully
+- **WHEN** authentication completes
+- **THEN** the browser SHALL navigate to `/portaria` (portaria dashboard, not bare validation form)
+
 ### Requirement: Dashboard for sindico and admin
 
 Authenticated sindicos and admins SHALL access dashboard routes: `/overview`, `/residents`, `/visitors`, `/vehicles`, `/access-control`.
@@ -53,12 +59,22 @@ The frontend SHALL distinguish between fully implemented pages and placeholders.
 | `/login` | Implemented |
 | `/overview` | Implemented |
 | `/residents` | Implemented |
-| `/portaria` | Implemented |
-| `/visitors` | Placeholder |
+| `/portaria` | Implemented (dashboard) |
+| `/portaria/validar` | Implemented |
+| `/portaria/acessos` | Implemented |
+| `/visitors` | Implemented |
 | `/vehicles` | Placeholder |
 | `/access-control` | Placeholder |
-| `/admin/condominios` | Shell only |
-| `/minha-unidade` | Shell only |
+| `/admin/condominios` | Implemented |
+| `/minha-unidade` | Implemented (morador dashboard) |
+| `/minha-unidade/visitantes` | Implemented |
+
+#### Scenario: Portaria sub-routes for porteiro
+
+- **GIVEN** an authenticated porteiro
+- **WHEN** navigating portaria features
+- **THEN** validation SHALL occur at `/portaria/validar`
+- **AND** the home dashboard SHALL be at `/portaria`
 
 #### Scenario: Agent implements visitors page
 
@@ -95,3 +111,25 @@ List and mutation operations on implemented pages SHALL use TanStack Query for c
 - **GIVEN** the moradores list is cached
 - **WHEN** a new morador is created successfully
 - **THEN** the `["moradores"]` query SHALL be invalidated and refetched
+
+### Requirement: Portaria layout consistency
+
+The portaria route group SHALL use the same light visual language as the sindico dashboard (gray background, white cards, brand colors) rather than a standalone dark theme.
+
+#### Scenario: Visual consistency
+
+- **GIVEN** an authenticated porteiro on any `/portaria/*` page
+- **WHEN** the page renders
+- **THEN** the layout SHALL use shared Condora styling (sidebar, cards, btn-primary)
+- **AND** remain readable on desktop monitors typical of a concierge desk
+
+### Requirement: Morador portal layout
+
+The morador route group under `/minha-unidade/*` SHALL use the same sidebar + central content layout pattern as the sindico dashboard and portaria portal.
+
+#### Scenario: Morador sees sidebar navigation
+
+- **GIVEN** an authenticated morador
+- **WHEN** any `/minha-unidade/*` page loads
+- **THEN** a sidebar SHALL display links to Início and Visitantes
+- **AND** the morador name and logout action SHALL appear in the sidebar footer
