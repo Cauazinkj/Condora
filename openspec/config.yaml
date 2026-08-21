@@ -22,7 +22,12 @@ context: |
   - frontend/src/middleware.ts — RBAC no frontend
 
   ## Papéis (RBAC)
-  admin | sindico | porteiro | morador
+  admin (plataforma) | gestor (opera o condo) | sindico (jurídico; MVP = perms de gestor) | porteiro | morador
+
+  ## Acesso QR
+  Libera entrada geral do condomínio (catraca/portaria). unidade_destino opcional.
+  Uso único; TTL máx 24h; CPF visitante obrigatório; QR só com token_acesso.
+  API não expõe PK interna (public_id). Cross-tenant → 404.
 
   ## Convenções
   - API base: /api/v1

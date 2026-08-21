@@ -1,0 +1,125 @@
+// Condora — schema.dbml
+// Fonte alinhada a backend/app/models/models.py (2026-08-21)
+// Visualizar em: https://dbdiagram.io/d → Import DBML
+// Status: DRAFT Fase 0 — campos public_id são PROPOSTA (ADR 0001), não implementados
+
+Project Condora {
+  database_type: 'PostgreSQL'
+  Note: 'Gestão condominial + acesso QR. Tenant = condominios.id'
+}
+
+Table condominios {
+  id uuid [pk, note: 'PK interna']
+  // public_id uuid [unique, note: 'PROPOSTA ADR 0001']
+  nome varchar(200) [not null]
+  cnpj varchar(18) [unique, not null]
+  endereco varchar(300) [not null]
+  cidade varchar(100) [not null]
+  estado varchar(2) [not null]
+  cep varchar(9) [not null]
+  ativo boolean [default: true]
+  created_at timestamptz
+  updated_at timestamptz
+}
+
+Table blocos {
+  id uuid [pk]
+  condominio_id uuid [not null, ref: > condominios.id]
+  nome varchar(100) [not null]
+  total_andares int [default: 1]
+}
+
+Table unidades {
+  id uuid [pk]
+  bloco_id uuid [not null, ref: > blocos.id]
+  numero varchar(20) [not null]
+  tipo varchar(50) [default: 'apartamento']
+  andar int [default: 0]
+}
+
+Table moradores {
+  id uuid [pk]
+  // public_id uuid [unique, note: 'PROPOSTA ADR 0001']
+  condominio_id uuid [null, ref: > condominios.id, note: 'null = admin plataforma']
+  unidade_id uuid [null, ref: > unidades.id]
+  nome varchar(200) [not null]
+  cpf varchar(14) [unique, not null, note: 'PII — mascarar na API/UI']
+  email varchar(255) [unique, not null]
+  telefone varchar(20)
+  senha_hash varchar(255) [not null, note: 'nunca expor']
+  tipo varchar(20) [default: 'morador', note: 'admin|sindico|porteiro|morador']
+  foto_url varchar(500)
+  ativo boolean [default: true]
+  created_at timestamptz
+  updated_at timestamptz
+
+  indexes {
+    condominio_id
+  }
+}
+
+Table veiculos {
+  id uuid [pk]
+  morador_id uuid [not null, ref: > moradores.id]
+  placa varchar(10) [unique, not null]
+  modelo varchar(100) [not null]
+  cor varchar(50) [not null]
+  tag_rfid varchar(100) [unique]
+  ativo boolean [default: true]
+  created_at timestamptz
+
+  Note: 'Modelo existe; API/UI fora do MVP até D-02'
+}
+
+Table visitantes {
+  id uuid [pk]
+  // public_id uuid [unique, note: 'PROPOSTA ADR 0001']
+  condominio_id uuid [null, ref: > condominios.id]
+  nome varchar(200) [not null]
+  cpf varchar(14) [null, note: 'PII opcional']
+  telefone varchar(20)
+  foto_url varchar(500)
+  created_at timestamptz
+
+  indexes {
+    condominio_id
+  }
+}
+
+Table acessos_qr {
+  id uuid [pk, note: 'NÃO vai no QR']
+  visitante_id uuid [not null, ref: > visitantes.id]
+  unidade_destino_id uuid [null, ref: > unidades.id, note: 'OPCIONAL D-21 — só referência']
+  morador_autorizador_id uuid [not null, ref: > moradores.id]
+  token_acesso uuid [unique, null, note: 'ÚNICO valor seguro para o QR — acesso ao CONDOMÍNIO']
+  codigo_qr varchar(500) [unique, null, note: 'legado — candidata a remoção']
+  valido_de timestamptz [not null]
+  valido_ate timestamptz [not null]
+  usado boolean [default: false]
+  observacao text [note: 'ex.: visitar casa 14']
+  created_at timestamptz
+
+  Note: 'QR libera entrada geral (catraca). unidade_destino_id NÃO é obrigatória (D-21)'
+
+  indexes {
+    token_acesso
+  }
+}
+
+Table logs_acesso {
+  id uuid [pk]
+  condominio_id uuid [null, ref: > condominios.id]
+  morador_id uuid [null, ref: > moradores.id]
+  visitante_id uuid [null, ref: > visitantes.id]
+  veiculo_id uuid [null, ref: > veiculos.id]
+  tipo_acesso varchar(20) [not null, note: 'qr_code|tag_rfid|facial|manual']
+  direcao varchar(10) [not null, note: 'entrada|saida']
+  status varchar(20) [not null, note: 'permitido|negado']
+  observacao text
+  data_hora timestamptz [not null]
+
+  indexes {
+    condominio_id
+    data_hora
+  }
+}

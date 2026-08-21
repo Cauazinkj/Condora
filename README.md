@@ -35,8 +35,16 @@ condominio-mvp/
 │
 ├── docker-compose.yml        # Orquestra todos os serviços
 ├── .env.example              # Variáveis de ambiente (copie para .env)
-└── docs/                     # Documentação adicional
+├── docs/                     # Engenharia de produto (escopo, DB, segurança, UX)
+│   ├── product/              # Escopo, roadmap, segurança, decisões pendentes
+│   ├── domain/               # Regras de negócio, RBAC, glossário
+│   ├── data/                 # schema.dbml + Mermaid + dicionário
+│   ├── ux/                   # Navegação e fluxos
+│   └── adr/                  # Decisões arquiteturais
+└── openspec/                 # Specs comportamentais (Requirement + Scenario)
 ```
+
+> **Engenharia:** comece por [`docs/README.md`](./docs/README.md). O MVP oficial ainda está em review (`docs/product/DECISIONS_PENDING.md`).
 
 ---
 
@@ -171,26 +179,22 @@ pytest tests/ -v
 
 ## 🗺️ Roadmap — Próximas Etapas
 
-### MVP (atual)
-- [x] Cadastro de moradores
-- [x] Cadastro de visitantes
-- [x] Geração de QR Code
-- [x] Validação de QR na portaria
-- [x] Log de acessos
+> Fonte de verdade: [`docs/product/ROADMAP.md`](./docs/product/ROADMAP.md) (MVP oficial em review).
+
+### Fase 0 (atual) — documentação e segurança
+- [x] Escopo, regras, RBAC, ERD (DBML + Mermaid), navegação, ADRs
+- [ ] Review de decisões (`docs/product/DECISIONS_PENDING.md`)
+- [ ] Congelar MVP oficial
+
+### Fase 1 — MVP (candidato)
+- Auth, RBAC, tenant isolation, moradores, visitantes/QR, portaria, logs
+- Hardening de IDs/PII conforme `docs/product/SECURITY.md`
 
 ### Fase 2
-- [ ] Autenticação completa com JWT no frontend
-- [ ] Cadastro de veículos e TAG RFID
-- [ ] App mobile (React Native + Expo)
-- [ ] Notificações push (visitante chegou)
-- [ ] Upload de fotos de moradores/visitantes
+- Veículos/TAG RFID, fotos, push, app mobile, câmera QR
 
 ### Fase 3
-- [ ] Módulo financeiro (boletos, inadimplência)
-- [ ] Reserva de áreas comuns
-- [ ] Integração com hardware (Intelbras, Hikvision)
-- [ ] Reconhecimento facial
-- [ ] Multi-tenant (múltiplos condomínios)
+- Financeiro, reservas, hardware, facial, SaaS multi-tenant completo
 
 ---
 
