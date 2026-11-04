@@ -17,7 +17,7 @@
 
 ## 4. Cliente autenticado — `test(backend): cliente HTTP da API e login por papel`
 
-- [ ] 4.1 Adicionar fixtures `client` (ASGITransport) e `login_como` (cria usuário do papel e loga via cookies) e verificar com teste que `/api/v1/auth/me` responde 200 para cada papel
+- [x] 4.1 Adicionar fixtures `client` (ASGITransport) e `login_como` (cria usuário do papel e loga via cookies) e verificar com teste que `/api/v1/auth/me` responde 200 para cada papel
 
 ## 5. Suíte de auth — `test(auth): login, refresh, logout e blacklist`
 

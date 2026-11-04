@@ -12,13 +12,16 @@ import pytest
 import pytest_asyncio
 from alembic import command
 from alembic.config import Config
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
 from app.core import redis as redis_client
 from app.core.config import get_settings
 from app.db.database import AsyncSessionLocal, Base, engine
+from app.main import app
 from app.models import models  # noqa: F401  (registra as tabelas no metadata)
+from tests.factories import SENHA_PADRAO, criar_usuario
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 TABELAS = ", ".join(tabela.name for tabela in reversed(Base.metadata.sorted_tables))
@@ -76,3 +79,27 @@ async def estado_limpo(banco_de_teste):
 async def db():
     async with AsyncSessionLocal() as sessao:
         yield sessao
+
+
+@pytest_asyncio.fixture
+async def client():
+    """Cliente da API em memória; guarda os cookies HttpOnly como um navegador."""
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as cliente:
+        yield cliente
+
+
+async def fazer_login(cliente: AsyncClient, email: str, senha: str = SENHA_PADRAO):
+    return await cliente.post("/api/v1/auth/login", json={"email": email, "password": senha})
+
+
+@pytest_asyncio.fixture
+async def login_como(client, db):
+    """`await login_como("porteiro", condominio=c)` cria o usuário e loga o `client` com ele."""
+
+    async def _login(tipo: str, **campos):
+        usuario = await criar_usuario(db, tipo, **campos)
+        resposta = await fazer_login(client, usuario.email)
+        assert resposta.status_code == 200, resposta.text
+        return usuario
+
+    return _login
