@@ -17,7 +17,7 @@ from sqlalchemy.engine import make_url
 
 from app.core import redis as redis_client
 from app.core.config import get_settings
-from app.db.database import Base, engine
+from app.db.database import AsyncSessionLocal, Base, engine
 from app.models import models  # noqa: F401  (registra as tabelas no metadata)
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -70,3 +70,9 @@ async def estado_limpo(banco_de_teste):
     # Cada teste roda num event loop novo; conexões abertas aqui não servem no próximo.
     await redis_client.close_redis()
     await engine.dispose()
+
+
+@pytest_asyncio.fixture
+async def db():
+    async with AsyncSessionLocal() as sessao:
+        yield sessao

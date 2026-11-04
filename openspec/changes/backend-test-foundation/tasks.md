@@ -13,7 +13,7 @@
 
 ## 3. Factories — `test(backend): factories de condomínio, bloco, unidade e usuários`
 
-- [ ] 3.1 Criar `backend/tests/factories.py` (condomínio, bloco, unidade, usuário de qualquer papel) e verificar com testes que os registros são persistidos com `condominio_id` correto por papel
+- [x] 3.1 Criar `backend/tests/factories.py` (condomínio, bloco, unidade, usuário de qualquer papel) e verificar com testes que os registros são persistidos com `condominio_id` correto por papel
 
 ## 4. Cliente autenticado — `test(backend): cliente HTTP da API e login por papel`
 
