@@ -8,9 +8,9 @@
 
 ## 2. Migration base — `build(db): migration 000 cria schema inicial antes da 001`
 
-- [ ] 2.1 Criar `backend/alembic/versions/000_initial_schema.py` com as 7 tabelas no estado anterior à `001` e apontar `down_revision` da `001` para `"000"`
-- [ ] 2.2 Adicionar `backend/tests/unit/test_alembic_chain.py` (uma base `000`, um head) e verificar que `pytest` passa
-- [ ] 2.3 Em banco vazio, verificar `alembic upgrade head` sem erro, `alembic check` sem diferenças, `alembic downgrade base` e novo `upgrade head` sem erro
+- [x] 2.1 Criar `backend/alembic/versions/000_initial_schema.py` com as 8 tabelas no estado anterior à `001` e apontar `down_revision` da `001` para `"000"`
+- [x] 2.2 Adicionar `backend/tests/unit/test_alembic_chain.py` (uma base `000`, um head) e verificar que `pytest` passa
+- [x] 2.3 Em banco vazio, verificar `alembic upgrade head` sem erro, `alembic check` sem diferenças, `alembic downgrade base` e novo `upgrade head` sem erro
 
 ## 3. Startup sem create_all — `refactor(backend): remove create_all do startup`
 
