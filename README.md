@@ -120,24 +120,34 @@ npm run dev
 
 ## 🗃️ Banco de Dados — Migrations com Alembic
 
-O Alembic controla as mudanças no banco de forma segura e versionada.
+O schema do banco é criado e alterado **só pelo Alembic**, em todos os ambientes (D-30). O backend não cria tabelas ao iniciar.
+
+Com Docker, o container do backend roda `alembic upgrade head` antes de subir a API, então um banco vazio já sai pronto. Para rodar comandos manualmente:
 
 ```bash
-# Gerar uma nova migration após alterar um model
-alembic revision --autogenerate -m "adiciona campo X na tabela Y"
-
 # Aplicar migrations pendentes
-alembic upgrade head
+docker compose run --rm backend alembic upgrade head
 
-# Voltar uma migration
-alembic downgrade -1
+# Conferir se os models e o banco estão iguais (deve dizer "No new upgrade operations detected")
+docker compose run --rm backend alembic check
 
-# Ver histórico
-alembic history
+# Gerar uma nova migration após alterar um model
+docker compose run --rm backend alembic revision --autogenerate -m "adiciona campo X na tabela Y"
+
+# Voltar uma migration / ver histórico
+docker compose run --rm backend alembic downgrade -1
+docker compose run --rm backend alembic history
 ```
 
-> ⚠️ **Importante**: Em desenvolvimento, o `main.py` cria as tabelas automaticamente (`create_all`).
-> Em produção, **sempre use** `alembic upgrade head`.
+Sem Docker, rode os mesmos comandos `alembic ...` dentro de `backend/`.
+
+> ⚠️ **Banco criado antes da migration `000`** (quando o `main.py` ainda rodava `create_all`): as tabelas já existem, então rode **uma vez** `docker compose run --rm backend alembic stamp head` para marcar o banco como atualizado. Em caso de dúvida, apague o volume (`docker compose down -v`) e suba de novo.
+
+### Testes
+
+```bash
+docker compose run --rm --no-deps backend pytest -q
+```
 
 ---
 

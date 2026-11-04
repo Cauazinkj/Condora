@@ -24,7 +24,7 @@
 
 ## 5. Documentação — `docs: README com fluxo de migration só por Alembic`
 
-- [ ] 5.1 Atualizar a seção de migrations do `README.md` (sem `create_all`, migration no start do container, `alembic stamp head` para bancos antigos) e verificar que os comandos documentados rodam
+- [x] 5.1 Atualizar a seção de migrations do `README.md` (sem `create_all`, migration no start do container, `alembic stamp head` para bancos antigos) e verificar que os comandos documentados rodam
 
 ## Workflow follow-up
 
