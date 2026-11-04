@@ -21,7 +21,7 @@
 
 ## 5. Suíte de auth — `test(auth): login, refresh, logout e blacklist`
 
-- [ ] 5.1 Criar `backend/tests/integration/test_auth.py` cobrindo os cenários da spec `auth` (login ok, 401, 429, `/me`, refresh, logout invalida tokens antigos, usuário inativo) e verificar que todos passam
+- [x] 5.1 Criar `backend/tests/integration/test_auth.py` cobrindo os cenários da spec `auth` (login ok, 401, 429, `/me`, refresh, logout invalida tokens antigos, usuário inativo) e verificar que todos passam
 
 ## 6. Documentação — `docs: como rodar testes unitários e de integração`
 
