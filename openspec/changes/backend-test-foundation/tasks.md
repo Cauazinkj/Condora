@@ -8,8 +8,8 @@
 
 ## 2. Ambiente de teste isolado — `test(backend): conftest com banco e Redis de teste isolados`
 
-- [ ] 2.1 Em `backend/conftest.py`, trocar `DATABASE_URL` (sufixo `_test` ou `TEST_DATABASE_URL`), `REDIS_URL` (DB 15) e `DEBUG` antes de importar `app`; verificar que unitários continuam passando com `--no-deps`
-- [ ] 2.2 Criar `backend/tests/integration/conftest.py` com fixture de sessão (cria e migra o banco de teste), limpeza por teste (TRUNCATE + FLUSHDB) e liberação de conexões; verificar com um teste de fumaça que o banco usado termina em `_test` e começa vazio
+- [x] 2.1 Em `backend/conftest.py`, trocar `DATABASE_URL` (sufixo `_test` ou `TEST_DATABASE_URL`), `REDIS_URL` (DB 15) e `DEBUG` antes de importar `app`; verificar que unitários continuam passando com `--no-deps`
+- [x] 2.2 Criar `backend/tests/integration/conftest.py` com fixture de sessão (cria e migra o banco de teste), limpeza por teste (TRUNCATE + FLUSHDB) e liberação de conexões; verificar com um teste de fumaça que o banco usado termina em `_test` e começa vazio
 
 ## 3. Factories — `test(backend): factories de condomínio, bloco, unidade e usuários`
 
