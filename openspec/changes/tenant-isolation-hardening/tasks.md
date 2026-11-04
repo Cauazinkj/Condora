@@ -18,8 +18,8 @@
 
 ## 4. Geração de QR — `fix(visitantes): QR não cruza condomínio`
 
-- [ ] 4.1 Visitante ou unidade de outro condomínio respondem 404, com o mesmo corpo de "não encontrado", também para síndico ou gestor que tem unidade; listagem recusa não-admin sem `condominio_id`
-- [ ] 4.2 Testes de integração dos dois papéis, com e sem unidade, e da listagem
+- [x] 4.1 Visitante ou unidade de outro condomínio respondem 404, com o mesmo corpo de "não encontrado", também para síndico ou gestor que tem unidade; listagem recusa não-admin sem `condominio_id`
+- [x] 4.2 Testes de integração dos dois papéis, com e sem unidade, e da listagem
 
 ## 5. Validação de QR — `fix(visitantes): validação não revela nem consome QR de outro condomínio`
 
