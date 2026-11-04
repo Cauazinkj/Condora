@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_current_user, require_admin, require_gestao
+from app.core.deps import get_current_user, require_gestao
 from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_GESTAO, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
@@ -69,6 +69,15 @@ def _mesmo_condominio(usuario: Morador, alvo: Morador) -> bool:
     return usuario.condominio_id == alvo.condominio_id
 
 
+def _exigir_condominio(usuario: Morador) -> uuid.UUID:
+    if usuario.condominio_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Usuário sem condomínio vinculado",
+        )
+    return usuario.condominio_id
+
+
 @router.get("/me", response_model=MoradorResponse)
 async def meu_perfil(usuario: Morador = Depends(get_current_user)):
     return usuario
@@ -78,9 +87,25 @@ async def meu_perfil(usuario: Morador = Depends(get_current_user)):
 async def criar_morador(
     dados: MoradorCreate,
     db: AsyncSession = Depends(get_db),
-    _admin: Morador = Depends(require_admin),
+    usuario: Morador = Depends(require_gestao),
 ):
-    _validar_unidade_para_tipo(dados.tipo, dados.unidade_id, dados.condominio_id)
+    condominio_informado = dados.condominio_id
+    if usuario.tipo != "admin":
+        if dados.tipo == "admin":
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Apenas admin cria usuários admin",
+            )
+        # Gestão só cria no próprio condomínio, ignorando o que vier no corpo.
+        condominio_informado = _exigir_condominio(usuario)
+
+    _validar_unidade_para_tipo(dados.tipo, dados.unidade_id, condominio_informado)
+
+    condominio_id = await _resolver_condominio_id(
+        dados.tipo, dados.unidade_id, condominio_informado, db
+    )
+    if usuario.tipo != "admin" and condominio_id != usuario.condominio_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unidade não encontrada")
 
     resultado = await db.execute(
         select(Morador).where(
@@ -92,10 +117,6 @@ async def criar_morador(
             status_code=status.HTTP_409_CONFLICT,
             detail="CPF ou e-mail já cadastrado",
         )
-
-    condominio_id = await _resolver_condominio_id(
-        dados.tipo, dados.unidade_id, dados.condominio_id, db
-    )
 
     morador = Morador(
         condominio_id=condominio_id,
@@ -190,12 +211,15 @@ async def atualizar_morador(
 async def desativar_morador(
     morador_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
-    _admin: Morador = Depends(require_admin),
+    usuario: Morador = Depends(require_gestao),
 ):
+    if usuario.tipo != "admin":
+        _exigir_condominio(usuario)
+
     resultado = await db.execute(select(Morador).where(Morador.id == morador_id))
     morador = resultado.scalar_one_or_none()
 
-    if not morador:
+    if not morador or not _mesmo_condominio(usuario, morador):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
 
     morador.ativo = False

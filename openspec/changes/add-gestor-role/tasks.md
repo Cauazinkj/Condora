@@ -24,9 +24,9 @@
 
 ## 5. Cadastro no tenant — `feat(moradores): gestor e síndico criam e desativam usuários do condomínio`
 
-- [ ] 5.1 `POST /moradores`: aberto a gestão; `tipo=admin` por não-admin 403; `condominio_id` forçado ao do usuário logado; unidade de outro condomínio 404
-- [ ] 5.2 `DELETE /moradores/{id}`: aberto a gestão; usuário de outro condomínio 404
-- [ ] 5.3 Testes de integração dos cenários de `moradores` e `tenancy` para gestor e síndico
+- [x] 5.1 `POST /moradores`: aberto a gestão; `tipo=admin` por não-admin 403; `condominio_id` forçado ao do usuário logado; unidade de outro condomínio 404
+- [x] 5.2 `DELETE /moradores/{id}`: aberto a gestão; usuário de outro condomínio 404
+- [x] 5.3 Testes de integração dos cenários de `moradores` e `tenancy` para gestor e síndico
 
 ## 6. Acessos recentes — `feat(portaria): gestor e síndico consultam acessos recentes`
 
