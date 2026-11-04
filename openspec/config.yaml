@@ -68,3 +68,7 @@ rules:
   tasks:
     - Separar tarefas backend, frontend e migrations
     - Incluir verificação manual no Swagger e na UI afetada
+    - 'Cada grupo numerado (## 1., ## 2. ...) SHALL ser um commit pequeno e atômico (~200 linhas no máximo)'
+    - 'Título de cada grupo inclui a mensagem de commit sugerida em Conventional Commits (ex. "## 2. Migration — `build(db): migration 004 adiciona tipo gestor`")'
+    - Migration Alembic sempre em grupo/commit próprio; refactor nunca no mesmo grupo de feature
+    - Último grupo é sempre docs + archive da change
