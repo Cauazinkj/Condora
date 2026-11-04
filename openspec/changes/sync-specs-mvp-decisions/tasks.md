@@ -19,7 +19,7 @@
 
 ## 4. Sync de visitantes e portaria — `docs(openspec): specs visitantes e portaria com QR de entrada geral e câmera`
 
-- [ ] 4.1 Commitar só `openspec/specs/visitantes/` e `openspec/specs/portaria/` e verificar que o requisito "(pending)" saiu de visitantes e "Camera QR validation" entrou em portaria
+- [x] 4.1 Commitar só `openspec/specs/visitantes/` e `openspec/specs/portaria/` e verificar que o requisito "(pending)" saiu de visitantes e "Camera QR validation" entrou em portaria
 
 ## 5. Sync de frontend e proteção de dados — `docs(openspec): specs frontend pt-BR e nova capability data-protection`
 
