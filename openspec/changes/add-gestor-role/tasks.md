@@ -30,8 +30,8 @@
 
 ## 6. Acessos recentes — `feat(portaria): gestor e síndico consultam acessos recentes`
 
-- [ ] 6.1 `GET /portaria/acessos-recentes` aceita porteiro, gestor e síndico
-- [ ] 6.2 Testes: porteiro recebe logs do condomínio em ordem decrescente; gestor só os do próprio condomínio; morador e admin 403; `/portaria/resumo` continua só porteiro
+- [x] 6.1 `GET /portaria/acessos-recentes` aceita porteiro, gestor e síndico; usuário sem `condominio_id` recebe 403 (senão o filtro vira `IS NULL` e expõe logs sem condomínio)
+- [x] 6.2 Testes: porteiro recebe logs do condomínio em ordem decrescente; gestor só os do próprio condomínio; usuário sem condomínio 403; morador e admin 403; `/portaria/resumo` continua só porteiro
 
 ## 7. Testes no frontend — `build(frontend): Vitest para testes unitários`
 

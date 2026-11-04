@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
-from app.models.models import Bloco, Condominio, Morador, Unidade
+from app.models.models import Bloco, Condominio, LogAcesso, Morador, Unidade
 
 SENHA_PADRAO = "Senha@123"
 
@@ -101,3 +101,8 @@ async def criar_usuario(
         **{**dados, **campos},
     )
     return await _salvar(db, usuario)
+
+
+async def criar_log_acesso(db: AsyncSession, condominio: Condominio, **campos) -> LogAcesso:
+    dados = {"tipo_acesso": "qr_code", "direcao": "entrada", "status": "permitido"}
+    return await _salvar(db, LogAcesso(condominio_id=condominio.id, **{**dados, **campos}))
