@@ -39,7 +39,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C0 | `sync-specs-mvp-decisions` | D-01…D-23 | todos | não | ✅ |
 | C1 | `alembic-only-migrations` | D-30, D-31 | — | sim (`000`) | ✅ |
 | C2 | `backend-test-foundation` | Fase 1 #12 | — | não | ✅ |
-| C3 | `add-gestor-role` | D-03 | gestor, sindico, admin | sim | ⬜ |
+| C3 | `add-gestor-role` | D-03 | gestor, sindico, admin | não | ✅ |
 | C4 | `tenant-isolation-hardening` | D-11 | todos | não | ⬜ |
 | C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim | ⬜ |
 | C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim | ⬜ |
@@ -97,14 +97,21 @@ Commits (detalhe em `openspec/changes/backend-test-foundation/tasks.md`):
 
 **Objetivo:** papel `gestor` com mesmas permissões de `sindico` no MVP.
 
-Commits:
+Sem migration: `moradores.tipo` é `String(20)` sem enum nem check.
+
+Commits (detalhe em `openspec/changes/archive/2026-11-04-add-gestor-role/tasks.md`):
 1. `docs(openspec): propõe change add-gestor-role`
-2. `build(db): migration adiciona tipo gestor` (se houver enum/check no banco)
-3. `feat(auth): TIPOS_VALIDOS e schemas aceitam gestor`
-4. `refactor(auth): require_gestao (gestor + sindico + admin) substitui require_sindico`
-5. `test(auth): gestor acessa rotas de gestão; porteiro/morador recebem 403`
-6. `feat(frontend): tipo gestor em types, auth-routes e middleware`
-7. `docs: RBAC.md e archive da change`
+2. `feat(auth): aceita papel gestor e rejeita tipo desconhecido`
+3. `refactor(auth): renomeia require_sindico para require_gestao`
+4. `feat(auth): gestor tem as mesmas permissões do síndico`
+5. `feat(moradores): gestor e síndico criam e desativam usuários do condomínio`
+6. `feat(portaria): gestor e síndico consultam acessos recentes`
+7. `build(frontend): Vitest para testes unitários`
+8. `feat(frontend): papel gestor em tipos, rotas e cadastro`
+9. `docs(rbac): registra implementação do papel gestor`
+10. `docs(openspec): arquiva change add-gestor-role`
+
+Fora da change, no caminho: `chore(frontend): ignora cache incremental do tsc` e `fix(frontend): páginas provisórias de veículos e controle de acesso compilam` (`next build` falhava desde antes).
 
 ## C4 — `tenant-isolation-hardening`
 
@@ -116,8 +123,11 @@ Commits:
 3. `fix(moradores): GET/PATCH/DELETE por id usam helper de tenant`
 4. `fix(visitantes): geração de QR e listagem usam helper de tenant`
 5. `fix(condominios): blocos/unidades usam helper de tenant`
-6. `test(tenant): matriz cross-tenant 404 e papel errado 403 por endpoint`
-7. `docs: archive da change`
+6. `fix(portaria): resumo recusa usuário sem condomínio`
+7. `test(tenant): matriz cross-tenant 404 e papel errado 403 por endpoint`
+8. `docs: archive da change`
+
+Achados da C3 a cobrir aqui: síndico **com** unidade gera QR para unidade de qualquer condomínio (o ramo de checagem só roda sem unidade); `/portaria/resumo` com usuário sem `condominio_id` filtra por `IS NULL` (a C3 já protegeu `acessos-recentes`).
 
 ## C5 — `qr-access-rules`
 
@@ -132,6 +142,8 @@ Commits:
 6. `test(visitantes): uso único, expirado, acima de 24h, sem unidade`
 7. `feat(frontend): formulários de visitante/QR com CPF obrigatório e unidade opcional`
 8. `docs: BUSINESS_RULES e archive da change`
+
+Achados da C3 a cobrir aqui: admin ainda não gera QR (spec `visitantes` permite); `require_residente` passou a incluir gestor e merece um nome que não sugira "morador".
 
 ## C6 — `public-id-external-identifiers`
 
