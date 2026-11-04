@@ -24,6 +24,11 @@ async def resumo_portaria(
     db: AsyncSession = Depends(get_db),
     porteiro: Morador = Depends(require_porteiro),
 ):
+    if porteiro.condominio_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Usuário sem condomínio vinculado",
+        )
     inicio = _inicio_do_dia_utc()
     filtro_base = [
         LogAcesso.condominio_id == porteiro.condominio_id,

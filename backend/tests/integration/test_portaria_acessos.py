@@ -55,3 +55,35 @@ async def test_resumo_continua_exclusivo_do_porteiro(client, login_como, tipo, e
     resposta = await client.get("/api/v1/portaria/resumo")
 
     assert resposta.status_code == esperado
+
+
+@pytest.mark.asyncio
+async def test_resumo_recusa_porteiro_sem_condominio_mesmo_com_log_nulo(client, db, login_como):
+    condominio = await criar_condominio(db)
+    legado = await criar_log_acesso(db, condominio, status="permitido")
+    legado.condominio_id = None
+    porteiro = await login_como("porteiro", condominio=condominio)
+    porteiro.condominio_id = None
+    await db.commit()
+
+    resposta = await client.get("/api/v1/portaria/resumo")
+
+    assert resposta.status_code == 403
+    assert resposta.json()["detail"] == "Usuário sem condomínio vinculado"
+
+
+@pytest.mark.asyncio
+async def test_resumo_conta_apenas_logs_do_condominio(client, db, login_como):
+    condominio, outro = await criar_condominio(db), await criar_condominio(db)
+    await criar_log_acesso(db, condominio, status="permitido")
+    await criar_log_acesso(db, condominio, status="negado")
+    await criar_log_acesso(db, outro, status="permitido")
+    legado = await criar_log_acesso(db, condominio, status="permitido")
+    legado.condominio_id = None
+    await db.commit()
+    await login_como("porteiro", condominio=condominio)
+
+    resposta = await client.get("/api/v1/portaria/resumo")
+
+    assert resposta.status_code == 200
+    assert resposta.json() == {"permitidos_hoje": 1, "negados_hoje": 1}

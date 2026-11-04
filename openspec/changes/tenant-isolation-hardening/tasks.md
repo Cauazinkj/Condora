@@ -28,8 +28,8 @@
 
 ## 6. Resumo da portaria — `fix(portaria): resumo recusa usuário sem condomínio`
 
-- [ ] 6.1 `GET /portaria/resumo` recusa porteiro sem `condominio_id` com 403, antes da query
-- [ ] 6.2 Teste: o 403 acontece mesmo existindo log com `condominio_id` nulo, e o porteiro do condomínio continua recebendo a contagem dele
+- [x] 6.1 `GET /portaria/resumo` recusa porteiro sem `condominio_id` com 403, antes da query
+- [x] 6.2 Teste: o 403 acontece mesmo existindo log com `condominio_id` nulo, e o porteiro do condomínio continua recebendo a contagem dele
 
 ## 7. Rotas exclusivas de admin — `test(tenant): papel sem a operação recebe 403 sem revelar se o id existe`
 
