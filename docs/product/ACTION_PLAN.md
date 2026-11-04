@@ -84,13 +84,14 @@ Commits (detalhe em `openspec/changes/alembic-only-migrations/tasks.md`):
 
 **Objetivo:** infraestrutura de testes de integração para as changes de segurança.
 
-Commits:
+Commits (detalhe em `openspec/changes/backend-test-foundation/tasks.md`):
 1. `docs(openspec): propõe change backend-test-foundation`
-2. `test(backend): conftest com banco de teste e sessão async isolada por teste`
-3. `test(backend): factories de condomínio, bloco, unidade e usuários por papel`
-4. `test(backend): helper de cliente autenticado por papel (cookies)`
+2. `test(backend): conftest com banco e Redis de teste isolados`
+3. `test(backend): factories de condomínio, bloco, unidade e usuários`
+4. `test(backend): cliente HTTP da API e login por papel`
 5. `test(auth): login, refresh, logout e blacklist`
-6. `docs: como rodar testes e archive da change`
+6. `docs: como rodar testes unitários e de integração`
+7. `docs(openspec): arquiva change backend-test-foundation`
 
 ## C3 — `add-gestor-role`
 
