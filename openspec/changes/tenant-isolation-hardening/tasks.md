@@ -37,7 +37,7 @@
 
 ## 8. Documentação — `docs(rbac): registra 404 cross-tenant`
 
-- [ ] 8.1 Atualizar `docs/domain/RBAC.md` com a ordem tenant-depois-papel, o 404 de morador e de QR, e o `valido: false` da validação. Sem tela nova: o contrato fica coberto pelos testes de integração, nos mesmos paths do Swagger
+- [x] 8.1 Atualizar `docs/domain/RBAC.md` com a ordem tenant-depois-papel, o 404 de morador e de QR, e o `valido: false` da validação. Sem tela nova: o contrato fica coberto pelos testes de integração, nos mesmos paths do Swagger
 
 ## Workflow follow-up
 

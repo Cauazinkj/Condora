@@ -59,6 +59,20 @@
 | Unidade ou usuário de outro condomínio (gestor/síndico) | 404 |
 | Gestor ou síndico sem `condominio_id` (dado legado) | 403 |
 
+## Isolamento entre condomínios
+
+Quem não é admin e não tem `condominio_id` não casa com registro de `condominio_id` nulo. A comparação está em `pertence_ao_tenant` / `get_in_tenant_or_404` (`backend/app/core/deps.py`).
+
+| Situação | Resposta |
+|----------|----------|
+| `GET` ou `PATCH /moradores/{id}` de outro condomínio, ou id inexistente | 404, mesmo corpo |
+| O próprio id, mesmo sem `condominio_id` | 200 |
+| Porteiro lendo outro usuário do próprio condomínio | 403 |
+| Visitante ou unidade de outro condomínio na geração do QR | 404, mesmo corpo de "não encontrado" |
+| Token de QR emitido em outro condomínio | `valido: false`, igual a token desconhecido; o QR não é consumido e o log não grava o `visitante_id` |
+| Listagem ou `/portaria/resumo` sem `condominio_id` | 403 "Usuário sem condomínio vinculado" |
+| Rota exclusiva de admin (`/condominios/{id}/blocos`, troca de papel) | 403, igual para id existente e inexistente |
+
 ## Onde fica no código
 
 - Papéis e grupos: `backend/app/core/roles.py` (`TIPOS_GESTAO` mantém gestor e síndico sempre juntos).
@@ -74,11 +88,12 @@
 
 - Frontend: `frontend/src/lib/auth-routes.ts` (home e rotas por papel; testes em `auth-routes.test.ts`).
 
-**Pendências conhecidas:** rotas de gestão ainda em inglês (`/overview`, `/residents`…) até a C9; leitura e edição por id (`GET`/`PATCH /moradores/{id}`) ainda respondem 403 cross-tenant em vez de 404 até a C4; admin ainda não gera QR (`require_residente`) até a C5.
+**Pendências conhecidas:** rotas de gestão ainda em inglês (`/overview`, `/residents`…) até a C9; admin ainda não gera QR (`require_residente`) até a C5; morador ainda lista todos os visitantes do condomínio, porque `visitantes` não tem coluna de quem cadastrou.
 
 ## API — checklist por endpoint
 
-1. Autenticado?  
-2. Papel permitido?  
-3. Tenant (`condominio_id`) — exceto admin (+ audit)?  
-4. Regra extra (ex.: morador só invalida/edita o que autorizou)?  
+1. Autenticado?
+2. O papel tem essa operação em algum condomínio? Se não (`require_admin`, `require_porteiro`, `require_gestao`), 403 antes da consulta.
+3. O recurso é do tenant (`condominio_id`), exceto admin? Ausente ou outro condomínio → 404. Validar QR é a exceção: `valido: false`, sem dados do outro condomínio.
+4. A operação é permitida para esse papel no próprio condomínio? Se não, 403.
+5. Regra extra (ex.: morador só edita o próprio perfil)?  
