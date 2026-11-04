@@ -27,7 +27,7 @@
 
 ## 6. Contexto do OpenSpec — `docs(openspec): config.yaml reflete papéis, escopo e débitos do MVP`
 
-- [ ] 6.1 Atualizar `context` de `openspec/config.yaml`: endpoints atuais (condominios, portaria), débitos conhecidos (specs à frente do código, ver `docs/product/ACTION_PLAN.md`) e verificar `.\scripts\openspec.ps1 validate --all`
+- [x] 6.1 Atualizar `context` de `openspec/config.yaml`: endpoints atuais (condominios, portaria), débitos conhecidos (specs à frente do código, ver `docs/product/ACTION_PLAN.md`) e verificar `.\scripts\openspec.ps1 validate --all`
 
 ## Workflow follow-up
 
