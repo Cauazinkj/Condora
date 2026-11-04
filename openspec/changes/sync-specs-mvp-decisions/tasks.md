@@ -4,14 +4,14 @@
 
 ## 1. Artefatos da change — `docs(openspec): propõe change sync-specs-mvp-decisions`
 
-- [ ] 1.1 Validar a change em modo estrito e verificar que passa sem erros: `.\scripts\openspec.ps1 validate sync-specs-mvp-decisions --strict`
-- [ ] 1.2 Conferir cada delta contra `docs/domain/RBAC.md` e `docs/ux/NAVIGATION.md` e verificar que nenhuma permissão ou rota diverge
-- [ ] 1.3 Commitar apenas `openspec/changes/sync-specs-mvp-decisions/` e verificar com `git diff --stat HEAD~1`
+- [x] 1.1 Validar a change em modo estrito e verificar que passa sem erros: `.\scripts\openspec.ps1 validate sync-specs-mvp-decisions --strict`
+- [x] 1.2 Conferir cada delta contra `docs/domain/RBAC.md` e `docs/ux/NAVIGATION.md` e verificar que nenhuma permissão ou rota diverge
+- [x] 1.3 Commitar apenas `openspec/changes/sync-specs-mvp-decisions/` e verificar com `git diff --stat HEAD~1`
 
 ## 2. Sync de escopo e papéis — `docs(openspec): specs project e auth com gestor, veículos e rotas pt-BR`
 
-- [ ] 2.1 Rodar `/opsx-sync` para mesclar as deltas nas specs principais e verificar `.\scripts\openspec.ps1 validate --all`
-- [ ] 2.2 Commitar só `openspec/specs/project/` e `openspec/specs/auth/` e verificar que o diff contém o requisito "Supported roles"
+- [x] 2.1 Rodar `/opsx-sync` para mesclar as deltas nas specs principais e verificar `.\scripts\openspec.ps1 validate --all`
+- [x] 2.2 Commitar só `openspec/specs/project/` e `openspec/specs/auth/` e verificar que o diff contém o requisito "Supported roles"
 
 ## 3. Sync de tenancy e moradores — `docs(openspec): specs tenancy e moradores com 404 cross-tenant e gestão por gestor`
 

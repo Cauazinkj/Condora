@@ -4,9 +4,9 @@
 
 ### Requirement: MVP scope boundaries
 
-The MVP SHALL include authentication, RBAC with roles `admin`, `gestor`, `sindico`, `porteiro` and `morador`, moradores CRUD, visitantes/QR API, camera QR validation at portaria, vehicles + TAG (API and UI), tenant isolation backend, Redis session controls, and frontend landing/login/painel/portaria/morador with role shells.
+The MVP SHALL include auth, RBAC (`admin`, `gestor`, `sindico`, `porteiro`, `morador`), moradores CRUD, visitantes/QR with camera validation at portaria, vehicles + TAG (API and UI), backend tenant isolation, Redis session controls and role-based frontend shells.
 
-The MVP SHALL NOT include financial module, common area reservations, mobile app, push notifications, hardware integration, facial recognition, formal support/impersonation mode, or full multi-condominium self-service admin UI unless added via an OpenSpec change.
+The MVP SHALL NOT include finance, common area reservations, mobile app, push notifications, hardware integration, facial recognition, formal support mode or self-service SaaS admin, unless added via an OpenSpec change.
 
 #### Scenario: Agent proposes out-of-scope feature
 
