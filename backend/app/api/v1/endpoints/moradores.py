@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_current_user, require_admin, require_sindico
+from app.core.deps import get_current_user, require_admin, require_gestao
 from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
@@ -116,7 +116,7 @@ async def criar_morador(
 @router.get("", response_model=list[MoradorResponse])
 async def listar_moradores(
     db: AsyncSession = Depends(get_db),
-    usuario: Morador = Depends(require_sindico),
+    usuario: Morador = Depends(require_gestao),
     page: int = Query(default=1, ge=1),
     per_page: int = Query(default=20, ge=1, le=100),
     ativo: Optional[bool] = Query(default=True),

@@ -85,7 +85,7 @@ def require_roles(*tipos: str) -> Callable:
 
 
 require_admin = require_roles("admin")
-require_sindico = require_roles("sindico", "admin")
+require_gestao = require_roles("sindico", "admin")
 require_porteiro = require_roles("porteiro")
 require_morador = require_roles("morador", "sindico")
 require_residente = require_roles("morador", "sindico")

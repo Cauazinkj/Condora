@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.deps import require_admin, require_sindico
+from app.core.deps import require_admin, require_gestao
 from app.db.database import get_db
 from app.models.models import Bloco, Condominio, Morador, Unidade
 from app.schemas.schemas import (
@@ -194,7 +194,7 @@ async def criar_unidade(
 async def listar_unidades(
     condominio_id: Optional[uuid.UUID] = Query(None),
     db: AsyncSession = Depends(get_db),
-    usuario: Morador = Depends(require_sindico),
+    usuario: Morador = Depends(require_gestao),
 ):
     if usuario.tipo == "sindico":
         if usuario.condominio_id is None:

@@ -15,7 +15,7 @@
 
 ## 3. Rename — `refactor(auth): renomeia require_sindico para require_gestao`
 
-- [ ] 3.1 Renomear a dependência e seus usos sem mudar comportamento; verificar suíte verde
+- [x] 3.1 Renomear a dependência e seus usos sem mudar comportamento; verificar suíte verde
 
 ## 4. Permissões de gestão — `feat(auth): gestor tem as mesmas permissões do síndico`
 
