@@ -36,7 +36,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 
 | # | Change (OpenSpec) | Decisões | Papéis | Migration | Status |
 |---|-------------------|----------|--------|-----------|--------|
-| C0 | `sync-specs-mvp-decisions` | D-01…D-23 | todos | não | ⬜ |
+| C0 | `sync-specs-mvp-decisions` | D-01…D-23 | todos | não | ✅ |
 | C1 | `alembic-only-migrations` | D-30, D-31 | — | não | ⬜ |
 | C2 | `backend-test-foundation` | Fase 1 #12 | — | não | ⬜ |
 | C3 | `add-gestor-role` | D-03 | gestor, sindico, admin | sim | ⬜ |
