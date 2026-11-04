@@ -72,12 +72,13 @@ Commits (detalhe em `openspec/changes/sync-specs-mvp-decisions/tasks.md`):
 
 **Objetivo:** banco só evolui via Alembic, inclusive local.
 
-Commits:
+Commits (detalhe em `openspec/changes/alembic-only-migrations/tasks.md`):
 1. `docs(openspec): propõe change alembic-only-migrations`
-2. `chore(db): garante que head do Alembic cobre todos os models (autogenerate vazio)`
+2. `build(db): migration 000 cria schema inicial antes da 001`
 3. `refactor(backend): remove create_all do startup`
-4. `chore(scripts): migrate.ps1 roda alembic upgrade head no container`
-5. `docs: README com fluxo de migration e archive da change`
+4. `build(docker): backend aplica alembic upgrade head ao subir`
+5. `docs: README com fluxo de migration só por Alembic`
+6. `docs(openspec): arquiva change alembic-only-migrations`
 
 ## C2 — `backend-test-foundation`
 
