@@ -8,8 +8,8 @@
 
 ## 2. Helper — `refactor(tenant): helper get_in_tenant_or_404`
 
-- [ ] 2.1 Adicionar `pertence_ao_tenant` e `get_in_tenant_or_404` em `app/core/deps.py`, sem trocar os endpoints
-- [ ] 2.2 Testes unitários: admin passa; mesmo condomínio passa; outro condomínio e recurso ausente dão 404 com o `detail` pedido; `condominio_id` nulo dos dois lados não conta como o mesmo tenant. Verificar `pytest -q tests/unit`
+- [x] 2.1 Adicionar `pertence_ao_tenant` e `get_in_tenant_or_404` em `app/core/deps.py`, sem trocar os endpoints
+- [x] 2.2 Testes unitários: admin passa; mesmo condomínio passa; outro condomínio e recurso ausente dão 404 com o `detail` pedido; `condominio_id` nulo dos dois lados não conta como o mesmo tenant. Verificar `pytest -q tests/unit`
 
 ## 3. Moradores por id — `fix(moradores): GET e PATCH por id respondem 404 cross-tenant`
 

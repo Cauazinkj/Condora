@@ -91,3 +91,17 @@ require_porteiro = require_roles("porteiro")
 require_leitura_acessos = require_roles("porteiro", *TIPOS_GESTAO)
 require_morador = require_roles("morador", "sindico")
 require_residente = require_roles("morador", *TIPOS_GESTAO)
+
+
+def pertence_ao_tenant(usuario: Morador, condominio_id: uuid.UUID | None) -> bool:
+    """Admin atravessa tenant. Para os demais, NULL não é igual a NULL."""
+    if usuario.tipo == "admin":
+        return True
+    return usuario.condominio_id is not None and usuario.condominio_id == condominio_id
+
+
+def get_in_tenant_or_404(usuario: Morador, recurso, condominio_id: uuid.UUID | None, detail: str):
+    """404 idêntico para recurso ausente e recurso de outro condomínio."""
+    if recurso is None or not pertence_ao_tenant(usuario, condominio_id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+    return recurso
