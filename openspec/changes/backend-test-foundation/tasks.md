@@ -25,7 +25,7 @@
 
 ## 6. Documentação — `docs: como rodar testes unitários e de integração`
 
-- [ ] 6.1 Atualizar a seção de testes do `README.md` e verificar que os comandos documentados rodam
+- [x] 6.1 Atualizar a seção de testes do `README.md` e verificar que os comandos documentados rodam
 
 ## Workflow follow-up
 

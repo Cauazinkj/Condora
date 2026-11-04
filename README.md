@@ -146,7 +146,23 @@ Sem Docker, rode os mesmos comandos `alembic ...` dentro de `backend/`.
 ### Testes
 
 ```bash
-docker compose run --rm --no-deps backend pytest -q
+# Unitários (não precisam de banco)
+docker compose run --rm --no-deps backend pytest -q tests/unit
+
+# Todos, incluindo integração (API + PostgreSQL + Redis reais)
+docker compose up -d db redis
+docker compose run --rm backend pytest -q
+```
+
+Os testes de integração **nunca usam o banco de desenvolvimento**: rodam no banco `<POSTGRES_DB>_test` (criado e migrado automaticamente) e no Redis database `15`, ambos limpos antes de cada teste. Para usar outro banco, defina `TEST_DATABASE_URL`.
+
+Para escrever um teste de endpoint, use as fixtures de `backend/tests/integration/conftest.py` e as factories de `backend/tests/factories.py`:
+
+```python
+async def test_porteiro_ve_resumo(client, login_como):
+    await login_como("porteiro")
+    resposta = await client.get("/api/v1/portaria/resumo")
+    assert resposta.status_code == 200
 ```
 
 ---
