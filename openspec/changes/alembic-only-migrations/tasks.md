@@ -14,8 +14,8 @@
 
 ## 3. Startup sem create_all — `refactor(backend): remove create_all do startup`
 
-- [ ] 3.1 Remover `Base.metadata.create_all` do `lifespan` em `backend/app/main.py` e verificar que `pytest` passa
-- [ ] 3.2 Com banco migrado, subir o backend e verificar `GET /health` → 200
+- [x] 3.1 Remover `Base.metadata.create_all` do `lifespan` em `backend/app/main.py` e verificar que `pytest` passa (`tests/unit/test_startup.py`)
+- [x] 3.2 Com banco migrado, subir o backend e verificar `GET /health` → 200
 
 ## 4. Migration no start do container — `build(docker): backend aplica alembic upgrade head ao subir`
 

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core import redis as redis_client
 from app.core.config import get_settings
-from app.db.database import engine, Base
+from app.db.database import engine
 from app.api.v1.endpoints import admin, auth, condominios, moradores, portaria, visitantes
 
 settings = get_settings()
@@ -13,9 +13,7 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
+    # Schema só via Alembic (D-30): `alembic upgrade head` roda antes do servidor.
     await redis_client.get_redis()
 
     yield
