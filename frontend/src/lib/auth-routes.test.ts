@@ -11,6 +11,11 @@ describe("homeForTipo", () => {
   it.each([undefined, "", "zelador"])("manda tipo desconhecido (%s) para /login", (tipo) => {
     expect(homeForTipo(tipo)).toBe("/login");
   });
+
+  it("gestor e sindico compartilham a home de gestão", () => {
+    expect(homeForTipo("gestor")).toBe("/overview");
+    expect(homeForTipo("gestor")).toBe(homeForTipo("sindico"));
+  });
 });
 
 describe("isRouteAllowed", () => {
@@ -18,9 +23,15 @@ describe("isRouteAllowed", () => {
     expect(isRouteAllowed("/overview", undefined)).toBe(false);
   });
 
-  it.each(ROTAS_DE_GESTAO)("libera %s para sindico e admin", (rota) => {
+  it.each(ROTAS_DE_GESTAO)("libera %s para gestor, sindico e admin", (rota) => {
+    expect(isRouteAllowed(rota, "gestor")).toBe(true);
     expect(isRouteAllowed(rota, "sindico")).toBe(true);
     expect(isRouteAllowed(rota, "admin")).toBe(true);
+  });
+
+  it("gestor não entra na portaria nem na área do morador", () => {
+    expect(isRouteAllowed("/portaria/validar", "gestor")).toBe(false);
+    expect(isRouteAllowed("/minha-unidade", "gestor")).toBe(false);
   });
 
   it.each(ROTAS_DE_GESTAO)("bloqueia %s para porteiro e morador", (rota) => {

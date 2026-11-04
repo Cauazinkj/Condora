@@ -40,9 +40,9 @@
 
 ## 8. Gestor no frontend — `feat(frontend): papel gestor em tipos, rotas e cadastro`
 
-- [ ] 8.1 `gestor` em `UserTipo`, `HOME_BY_TIPO` (`/overview`) e nas rotas de gestão de `isRouteAllowed`
-- [ ] 8.2 Formulário de cadastro oferece Gestor, vinculado por condomínio como o porteiro
-- [ ] 8.3 Testes de `auth-routes` para gestor; verificar `npm test` e `type-check`
+- [x] 8.1 `gestor` em `UserTipo`, `HOME_BY_TIPO` (`/overview`) e nas rotas de gestão de `isRouteAllowed`
+- [x] 8.2 Formulário de cadastro oferece Gestor, vinculado por condomínio como o porteiro
+- [x] 8.3 Testes de `auth-routes` para gestor; verificar `npm test`, `type-check` e `npm run build`
 
 ## 9. Documentação — `docs(rbac): registra implementação do papel gestor`
 

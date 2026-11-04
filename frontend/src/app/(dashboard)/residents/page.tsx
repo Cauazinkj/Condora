@@ -10,7 +10,14 @@ import { residentsService, condominiosService } from "@/services";
 import { formatApiError } from "@/lib/format-api-error";
 import type { ResidentCreate } from "@/types";
 
-type TipoUsuario = "morador" | "sindico" | "porteiro";
+type TipoUsuario = "morador" | "sindico" | "porteiro" | "gestor";
+
+const VINCULO_POR_CONDOMINIO: Partial<Record<TipoUsuario, string>> = {
+  porteiro: "O porteiro é vinculado ao condomínio (sem apartamento).",
+  gestor: "O gestor opera o condomínio e não tem apartamento.",
+};
+
+const vinculadoAoCondominio = (tipo: TipoUsuario) => tipo in VINCULO_POR_CONDOMINIO;
 
 const moradorSchema = z
   .object({
@@ -44,7 +51,7 @@ function buildMoradorPayload(
     payload.telefone = data.telefone.trim();
   }
 
-  if (tipo === "porteiro") {
+  if (vinculadoAoCondominio(tipo)) {
     payload.condominio_id = data.condominio_id!.trim();
   } else {
     payload.unidade_id = data.unidade_id!.trim();
@@ -123,9 +130,9 @@ export default function MoradoresPage() {
   });
 
   const onSubmit = (data: FormFields) => {
-    if (tipoUsuario === "porteiro") {
+    if (vinculadoAoCondominio(tipoUsuario)) {
       if (!condominioId.trim()) {
-        toast.error("Selecione um condomínio para o porteiro");
+        toast.error(`Selecione um condomínio para o ${tipoUsuario}`);
         return;
       }
       criarMorador(buildMoradorPayload({ ...data, condominio_id: condominioId }, tipoUsuario));
@@ -141,7 +148,7 @@ export default function MoradoresPage() {
 
   const handleTipoChange = (novoTipo: TipoUsuario) => {
     setTipoUsuario(novoTipo);
-    if (novoTipo === "porteiro") {
+    if (vinculadoAoCondominio(novoTipo)) {
       setUnidadeId("");
       if (condominioOptions.length === 1) {
         setCondominioId(condominioOptions[0].id);
@@ -249,19 +256,18 @@ export default function MoradoresPage() {
                   <option value="morador">Morador</option>
                   <option value="sindico">Síndico</option>
                   <option value="porteiro">Porteiro</option>
+                  <option value="gestor">Gestor</option>
                 </select>
               </div>
 
               {/* Vínculo — sempre visível, muda conforme tipo */}
               <div className="rounded-lg border-2 border-indigo-100 bg-indigo-50/50 p-4">
-                {tipoUsuario === "porteiro" ? (
+                {vinculadoAoCondominio(tipoUsuario) ? (
                   <div>
                     <label htmlFor="condominio-select" className="block text-sm font-semibold text-gray-900 mb-1">
                       Condomínio
                     </label>
-                    <p className="text-xs text-gray-600 mb-3">
-                      O porteiro é vinculado ao condomínio (sem apartamento).
-                    </p>
+                    <p className="text-xs text-gray-600 mb-3">{VINCULO_POR_CONDOMINIO[tipoUsuario]}</p>
                     {loadingCondominios ? (
                       <p className="text-sm text-gray-500 flex items-center gap-2">
                         <Loader2 className="w-4 h-4 animate-spin" />

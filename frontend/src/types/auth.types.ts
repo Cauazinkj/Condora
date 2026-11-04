@@ -1,4 +1,4 @@
-export type UserTipo = "admin" | "sindico" | "porteiro" | "morador";
+export type UserTipo = "admin" | "gestor" | "sindico" | "porteiro" | "morador";
 
 export interface LoginResponse {
   tipo: UserTipo;

@@ -5,7 +5,7 @@ export interface Resident {
   cpf: string;
   email: string;
   telefone?: string;
-  tipo: "morador" | "sindico" | "porteiro" | "admin";
+  tipo: "morador" | "gestor" | "sindico" | "porteiro" | "admin";
   foto_url?: string;
   ativo: boolean;
   created_at: string;

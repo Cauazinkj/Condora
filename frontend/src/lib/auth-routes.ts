@@ -1,13 +1,14 @@
-export type UserTipo = "admin" | "sindico" | "porteiro" | "morador";
+export type UserTipo = "admin" | "gestor" | "sindico" | "porteiro" | "morador";
 
 export const HOME_BY_TIPO: Record<UserTipo, string> = {
   admin: "/admin/condominios",
+  gestor: "/overview",
   sindico: "/overview",
   porteiro: "/portaria",
   morador: "/minha-unidade",
 };
 
-const SINDICO_ADMIN_ROUTES = [
+const GESTAO_ROUTES = [
   "/overview",
   "/residents",
   "/visitors",
@@ -23,8 +24,8 @@ export function isRouteAllowed(pathname: string, tipo: string | undefined): bool
   if (pathname === "/minha-unidade" || pathname.startsWith("/minha-unidade/")) {
     return tipo === "morador";
   }
-  if (SINDICO_ADMIN_ROUTES.includes(pathname)) {
-    return tipo === "sindico" || tipo === "admin";
+  if (GESTAO_ROUTES.includes(pathname)) {
+    return tipo === "gestor" || tipo === "sindico" || tipo === "admin";
   }
   return true;
 }
