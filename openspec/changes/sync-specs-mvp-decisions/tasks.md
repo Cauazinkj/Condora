@@ -23,7 +23,7 @@
 
 ## 5. Sync de frontend e proteção de dados — `docs(openspec): specs frontend pt-BR e nova capability data-protection`
 
-- [ ] 5.1 Commitar só `openspec/specs/frontend/` e `openspec/specs/data-protection/` e verificar que `data-protection/spec.md` tem `## Purpose` preenchido (sem `TBD`)
+- [x] 5.1 Commitar só `openspec/specs/frontend/` e `openspec/specs/data-protection/` e verificar que `data-protection/spec.md` tem `## Purpose` preenchido (sem `TBD`)
 
 ## 6. Contexto do OpenSpec — `docs(openspec): config.yaml reflete papéis, escopo e débitos do MVP`
 

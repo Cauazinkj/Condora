@@ -23,15 +23,16 @@ After login, users SHALL be redirected to a home route based on their role.
 | Role | Home route |
 |------|------------|
 | admin | `/admin/condominios` |
-| sindico | `/overview` |
+| gestor | `/painel` |
+| sindico | `/painel` |
 | porteiro | `/portaria` |
 | morador | `/minha-unidade` |
 
 #### Scenario: Sindico login redirect
 
-- **GIVEN** a sindico logs in successfully
+- **GIVEN** a gestor or sindico logs in successfully
 - **WHEN** authentication completes
-- **THEN** the browser SHALL navigate to `/overview`
+- **THEN** the browser SHALL navigate to `/painel`
 
 #### Scenario: Porteiro login redirect
 
@@ -41,11 +42,11 @@ After login, users SHALL be redirected to a home route based on their role.
 
 ### Requirement: Dashboard for sindico and admin
 
-Authenticated sindicos and admins SHALL access dashboard routes: `/overview`, `/residents`, `/visitors`, `/vehicles`, `/access-control`.
+Authenticated gestores, sindicos and admins SHALL access management routes: `/painel`, `/moradores`, `/visitantes`, `/veiculos`, `/acessos`.
 
 #### Scenario: Overview metrics
 
-- **GIVEN** an authenticated sindico on `/overview`
+- **GIVEN** an authenticated gestor on `/painel`
 - **WHEN** the page loads
 - **THEN** metrics for moradores and visitantes SHALL be fetched from the API
 
@@ -57,14 +58,15 @@ The frontend SHALL distinguish between fully implemented pages and placeholders.
 |-------|--------|
 | `/` | Implemented |
 | `/login` | Implemented |
-| `/overview` | Implemented |
-| `/residents` | Implemented |
+| `/painel` | Implemented |
+| `/moradores` | Implemented |
+| `/visitantes` | Implemented |
+| `/veiculos` | Placeholder |
+| `/acessos` | Placeholder |
 | `/portaria` | Implemented (dashboard) |
 | `/portaria/validar` | Implemented |
 | `/portaria/acessos` | Implemented |
-| `/visitors` | Implemented |
-| `/vehicles` | Placeholder |
-| `/access-control` | Placeholder |
+| `/portaria/visitantes` | Placeholder |
 | `/admin/condominios` | Implemented |
 | `/minha-unidade` | Implemented (morador dashboard) |
 | `/minha-unidade/visitantes` | Implemented |
@@ -78,8 +80,14 @@ The frontend SHALL distinguish between fully implemented pages and placeholders.
 
 #### Scenario: Agent implements visitors page
 
-- **GIVEN** `/visitors` is currently a placeholder
+- **GIVEN** `/visitantes` is listed as Implemented
 - **WHEN** a change proposes visitors UI work
+- **THEN** the change SHALL use MODIFIED requirements on the existing behavior instead of re-adding it
+
+#### Scenario: Agent implements a placeholder page
+
+- **GIVEN** `/veiculos` is currently a placeholder
+- **WHEN** a change proposes vehicles UI work
 - **THEN** the change SHALL use delta specs with ADDED requirements, not assume the UI already exists
 
 ### Requirement: API client layer
@@ -133,3 +141,13 @@ The morador route group under `/minha-unidade/*` SHALL use the same sidebar + ce
 - **WHEN** any `/minha-unidade/*` page loads
 - **THEN** a sidebar SHALL display links to Início and Visitantes
 - **AND** the morador name and logout action SHALL appear in the sidebar footer
+
+### Requirement: Legacy route redirects
+
+Legacy English routes SHALL permanently redirect to their pt-BR equivalents so existing bookmarks keep working (D-20): `/overview` → `/painel`, `/residents` → `/moradores`, `/visitors` → `/visitantes`, `/vehicles` → `/veiculos`, `/access-control` → `/acessos`.
+
+#### Scenario: Old bookmark
+
+- **GIVEN** an authenticated gestor
+- **WHEN** the user navigates to `/residents`
+- **THEN** the browser SHALL be redirected to `/moradores`
