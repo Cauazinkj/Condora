@@ -19,8 +19,8 @@
 
 ## 4. Permissões de gestão — `feat(auth): gestor tem as mesmas permissões do síndico`
 
-- [ ] 4.1 `require_gestao` e `require_residente` incluem gestor; checagens por tipo em `moradores.py` e `condominios.py` usam `TIPOS_GESTAO`
-- [ ] 4.2 Testes parametrizados para gestor e síndico: listar usuários e unidades só do próprio condomínio, ler perfil de usuário do condomínio, gerar QR para unidade do condomínio; porteiro e morador recebem 403
+- [x] 4.1 `require_gestao` e `require_residente` incluem gestor; checagens por tipo em `moradores.py` e `condominios.py` usam `TIPOS_GESTAO`
+- [x] 4.2 Testes parametrizados para gestor e síndico: listar usuários e unidades só do próprio condomínio, ler perfil de usuário do condomínio, gerar QR para unidade do condomínio; porteiro e morador recebem 403
 
 ## 5. Cadastro no tenant — `feat(moradores): gestor e síndico criam e desativam usuários do condomínio`
 

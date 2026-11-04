@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, require_admin, require_gestao
-from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_SO_COM_CONDOMINIO
+from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_GESTAO, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
 from app.models.models import Bloco, Morador, Unidade
@@ -143,7 +143,7 @@ async def buscar_morador(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(get_current_user),
 ):
-    if usuario.tipo not in ("admin", "sindico") and usuario.id != morador_id:
+    if usuario.tipo not in ("admin", *TIPOS_GESTAO) and usuario.id != morador_id:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
 
     resultado = await db.execute(select(Morador).where(Morador.id == morador_id))

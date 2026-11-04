@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import redis as redis_client
+from app.core.roles import TIPOS_GESTAO
 from app.core.security import decode_token
 from app.db.database import get_db
 from app.models.models import Morador
@@ -85,7 +86,7 @@ def require_roles(*tipos: str) -> Callable:
 
 
 require_admin = require_roles("admin")
-require_gestao = require_roles("sindico", "admin")
+require_gestao = require_roles(*TIPOS_GESTAO, "admin")
 require_porteiro = require_roles("porteiro")
 require_morador = require_roles("morador", "sindico")
-require_residente = require_roles("morador", "sindico")
+require_residente = require_roles("morador", *TIPOS_GESTAO)

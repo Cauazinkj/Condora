@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.deps import require_admin, require_gestao
+from app.core.roles import TIPOS_GESTAO
 from app.db.database import get_db
 from app.models.models import Bloco, Condominio, Morador, Unidade
 from app.schemas.schemas import (
@@ -196,11 +197,11 @@ async def listar_unidades(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(require_gestao),
 ):
-    if usuario.tipo == "sindico":
+    if usuario.tipo in TIPOS_GESTAO:
         if usuario.condominio_id is None:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Síndico sem condomínio vinculado",
+                detail="Usuário sem condomínio vinculado",
             )
         condominio_id = usuario.condominio_id
 
