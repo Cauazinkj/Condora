@@ -1,0 +1,47 @@
+---
+description: Dividir todo trabalho em commits pequenos, atômicos e verificáveis
+alwaysApply: true
+---
+
+# Commits pequenos (Condora)
+
+Todo trabalho — feito por pessoa ou agente — é entregue em **commits pequenos e atômicos**. Nunca um "big bang".
+
+## Regras
+
+1. **Um commit = uma mudança lógica.** Se a mensagem precisa de "e" para descrever, são dois commits.
+2. **Tamanho alvo:** até ~200 linhas alteradas (excluindo lockfiles e migrations geradas). Passou disso, dividir.
+3. **Cada commit deixa o projeto funcionando:** backend sobe, `pytest` passa e o front compila. Nada de "WIP" ou commit quebrado no meio.
+4. **Separar camadas em commits distintos**, nesta ordem quando aplicável:
+   1. artefatos OpenSpec (proposal/design/specs/tasks)
+   2. migration Alembic (sozinha)
+   3. model + schema
+   4. endpoint / service
+   5. testes do backend (ou junto do código, se pequeno)
+   6. types + service do frontend
+   7. página / componente do frontend
+   8. docs (README, `docs/`) e archive do OpenSpec
+5. **Refactor nunca junto com feature.** Renomear/mover arquivos vai em commit próprio, sem mudança de comportamento.
+6. **Uma change OpenSpec por vez.** Não misturar tarefas de changes diferentes no mesmo commit.
+
+## Mensagem
+
+Conventional Commits, descrição em pt-BR, imperativo e curta:
+
+```
+<tipo>(<escopo>): <o que muda>
+```
+
+- Tipos: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`
+- Escopo: `backend`, `frontend`, `db`, `openspec`, `docs` ou o módulo (`auth`, `portaria`, `visitantes`, `veiculos`…)
+- Exemplos:
+  - `docs(openspec): propõe change add-gestor-role`
+  - `build(db): migration 004 adiciona tipo gestor`
+  - `feat(auth): aceita papel gestor em require_roles`
+  - `test(tenant): cobre 404 cross-tenant em moradores`
+
+## Fluxo com OpenSpec
+
+- Em `tasks.md`, cada grupo numerado (`## 1.`, `## 2.`…) corresponde a **um commit**, com a mensagem sugerida no título do grupo.
+- No `/opsx-apply`: implementar um grupo → verificar → commitar → próximo grupo. Não acumular grupos.
+- Antes de commitar: `git diff --stat` para conferir que só entrou o que o grupo descreve.
