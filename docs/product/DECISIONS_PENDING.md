@@ -85,3 +85,5 @@ Visitante apresenta QR
 2. Congelar data do MVP em `SCOPE.md` ← **agora**  
 3. Sincronizar OpenSpec com estas decisões (change dedicada)  
 4. Implementar só depois do sync OpenSpec  
+
+Sequência completa de execução: [ACTION_PLAN.md](./ACTION_PLAN.md).

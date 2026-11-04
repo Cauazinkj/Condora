@@ -1,0 +1,237 @@
+# Plano de ação — MVP (Fase 1)
+
+> **Status:** ATIVO · criado 2026-11-04  
+> Base: decisões congeladas em [DECISIONS_PENDING.md](./DECISIONS_PENDING.md) (D-01…D-31), escopo em [SCOPE.md](./SCOPE.md) e [ROADMAP.md](./ROADMAP.md).  
+> Regra de commits: [`.cursor/rules/small-commits.mdc`](../../.cursor/rules/small-commits.mdc).
+
+## Como usar este plano
+
+1. Pegar a **próxima change** da tabela (ordem importa — cada uma depende das anteriores).
+2. `/opsx-propose <nome-da-change>` → revisar proposal/design/specs/tasks.
+3. `/opsx-apply` → **um grupo de tasks = um commit**, verificado antes do próximo.
+4. `/opsx-archive` → marcar a change como ✅ aqui.
+
+Os commits listados em cada change são o **ponto de partida** para o `tasks.md`; ajustar no propose se necessário, mantendo-os pequenos.
+
+## Diagnóstico (código × decisões)
+
+| Decisão | Situação atual no código | Change |
+|---------|--------------------------|--------|
+| D-01 MVP = OpenSpec | Specs ainda excluem veículos e não têm `gestor` (`openspec/specs/project`) | C0 |
+| D-30 só Alembic | `main.py` roda `Base.metadata.create_all` | C1 |
+| Testes (Fase 1, item 12) | Só `tests/unit/test_qr_service.py` | C2 |
+| D-03 papel `gestor` | `TIPOS_VALIDOS` = admin, sindico, porteiro, morador | C3 |
+| D-11 cross-tenant 404 | Sem cobertura sistemática; checagens por endpoint | C4 |
+| D-12/13/14/21 regras do QR | `unidade_destino_id` obrigatório; sem teto de 24h; CPF do visitante opcional | C5 |
+| D-10 `public_id` | API expõe UUID interno em rotas e respostas | C6 |
+| D-15 CPF mascarado | CPF completo nas listagens | C7 |
+| D-16 audit admin | Não existe | C8 |
+| D-20 rotas pt-BR | `/overview`, `/residents`, `/visitors`, `/vehicles`, `/access-control` | C9 |
+| D-04 câmera QR | Validação por colar token | C10 |
+| D-02 veículos + TAG | Model `Veiculo` existe; sem API e UI placeholder | C11 |
+| D-23 retenção 6 meses | Sem rotina de expurgo | C12 |
+| DoD do MVP | Checklist da seção 7 de `SCOPE.md` aberto | C13 |
+
+## Sequência de changes
+
+| # | Change (OpenSpec) | Decisões | Papéis | Migration | Status |
+|---|-------------------|----------|--------|-----------|--------|
+| C0 | `sync-specs-mvp-decisions` | D-01…D-23 | todos | não | ⬜ |
+| C1 | `alembic-only-migrations` | D-30, D-31 | — | não | ⬜ |
+| C2 | `backend-test-foundation` | Fase 1 #12 | — | não | ⬜ |
+| C3 | `add-gestor-role` | D-03 | gestor, sindico, admin | sim | ⬜ |
+| C4 | `tenant-isolation-hardening` | D-11 | todos | não | ⬜ |
+| C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim | ⬜ |
+| C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim | ⬜ |
+| C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ⬜ |
+| C8 | `admin-audit-log` | D-16 | admin | sim | ⬜ |
+| C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ⬜ |
+| C10 | `portaria-camera-qr` | D-04 | porteiro | não | ⬜ |
+| C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | talvez | ⬜ |
+| C12 | `logs-retention` | D-23 | — | talvez | ⬜ |
+| C13 | `mvp-readiness` | SCOPE §7 | todos | não | ⬜ |
+
+Princípio do roadmap: **segurança e isolamento antes de feature nova** — por isso C1–C8 vêm antes das telas novas (C9–C11).
+
+---
+
+## C0 — `sync-specs-mvp-decisions`
+
+**Objetivo:** specs OpenSpec refletem as decisões congeladas antes de qualquer código (próximo passo #3 de `DECISIONS_PENDING.md`). Só specs/docs.
+
+Commits (detalhe em `openspec/changes/sync-specs-mvp-decisions/tasks.md`):
+1. `docs(openspec): propõe change sync-specs-mvp-decisions`
+2. `docs(openspec): specs project e auth com gestor, veículos e rotas pt-BR`
+3. `docs(openspec): specs tenancy e moradores com 404 cross-tenant e gestão por gestor`
+4. `docs(openspec): specs visitantes e portaria com QR de entrada geral e câmera`
+5. `docs(openspec): specs frontend pt-BR e nova capability data-protection`
+6. `docs(openspec): config.yaml reflete papéis, escopo e débitos do MVP`
+7. `docs(openspec): arquiva change sync-specs-mvp-decisions`
+
+## C1 — `alembic-only-migrations`
+
+**Objetivo:** banco só evolui via Alembic, inclusive local.
+
+Commits:
+1. `docs(openspec): propõe change alembic-only-migrations`
+2. `chore(db): garante que head do Alembic cobre todos os models (autogenerate vazio)`
+3. `refactor(backend): remove create_all do startup`
+4. `chore(scripts): migrate.ps1 roda alembic upgrade head no container`
+5. `docs: README com fluxo de migration e archive da change`
+
+## C2 — `backend-test-foundation`
+
+**Objetivo:** infraestrutura de testes de integração para as changes de segurança.
+
+Commits:
+1. `docs(openspec): propõe change backend-test-foundation`
+2. `test(backend): conftest com banco de teste e sessão async isolada por teste`
+3. `test(backend): factories de condomínio, bloco, unidade e usuários por papel`
+4. `test(backend): helper de cliente autenticado por papel (cookies)`
+5. `test(auth): login, refresh, logout e blacklist`
+6. `docs: como rodar testes e archive da change`
+
+## C3 — `add-gestor-role`
+
+**Objetivo:** papel `gestor` com mesmas permissões de `sindico` no MVP.
+
+Commits:
+1. `docs(openspec): propõe change add-gestor-role`
+2. `build(db): migration adiciona tipo gestor` (se houver enum/check no banco)
+3. `feat(auth): TIPOS_VALIDOS e schemas aceitam gestor`
+4. `refactor(auth): require_gestao (gestor + sindico + admin) substitui require_sindico`
+5. `test(auth): gestor acessa rotas de gestão; porteiro/morador recebem 403`
+6. `feat(frontend): tipo gestor em types, auth-routes e middleware`
+7. `docs: RBAC.md e archive da change`
+
+## C4 — `tenant-isolation-hardening`
+
+**Objetivo:** todo endpoint com `{id}` nega acesso cross-tenant com 404.
+
+Commits:
+1. `docs(openspec): propõe change tenant-isolation-hardening`
+2. `refactor(backend): helper get_in_tenant_or_404 em deps`
+3. `fix(moradores): GET/PATCH/DELETE por id usam helper de tenant`
+4. `fix(visitantes): geração de QR e listagem usam helper de tenant`
+5. `fix(condominios): blocos/unidades usam helper de tenant`
+6. `test(tenant): matriz cross-tenant 404 e papel errado 403 por endpoint`
+7. `docs: archive da change`
+
+## C5 — `qr-access-rules`
+
+**Objetivo:** QR libera entrada geral; unidade opcional; uso único; TTL ≤ 24h; CPF do visitante obrigatório.
+
+Commits:
+1. `docs(openspec): propõe change qr-access-rules`
+2. `build(db): migration torna unidade_destino_id opcional e cpf do visitante obrigatório`
+3. `feat(visitantes): CPF obrigatório e validado no cadastro`
+4. `feat(visitantes): unidade de destino opcional na geração do QR`
+5. `feat(visitantes): limita validade do QR a 24h`
+6. `test(visitantes): uso único, expirado, acima de 24h, sem unidade`
+7. `feat(frontend): formulários de visitante/QR com CPF obrigatório e unidade opcional`
+8. `docs: BUSINESS_RULES e archive da change`
+
+## C6 — `public-id-external-identifiers`
+
+**Objetivo:** API não expõe PK interna (ADR 0001). Maior change do plano — manter commits por entidade.
+
+Commits:
+1. `docs(openspec): propõe change public-id-external-identifiers`
+2. `build(db): migration adiciona public_id em moradores` (repetir 1 commit por entidade: condomínios, unidades, visitantes, veículos)
+3. `feat(moradores): rotas e respostas usam public_id`
+4. `feat(visitantes): rotas e respostas usam public_id`
+5. `feat(condominios): rotas e respostas usam public_id`
+6. `test(backend): respostas não contêm PK interna`
+7. `feat(frontend): types e services usam public_id`
+8. `docs: ADR 0001 aceita e archive da change`
+
+## C7 — `cpf-masking`
+
+**Objetivo:** CPF mascarado (`***.***.***-XX`) em listagens.
+
+Commits:
+1. `docs(openspec): propõe change cpf-masking`
+2. `feat(backend): utilitário mask_cpf e schema de listagem com CPF mascarado`
+3. `feat(moradores): listagem retorna CPF mascarado`
+4. `feat(visitantes): listagem e validação de QR retornam CPF mascarado`
+5. `test(backend): nenhuma listagem retorna CPF completo`
+6. `docs: archive da change`
+
+## C8 — `admin-audit-log`
+
+**Objetivo:** ações do `admin` (bypass de tenant) ficam registradas.
+
+Commits:
+1. `docs(openspec): propõe change admin-audit-log`
+2. `build(db): migration cria tabela audit_logs`
+3. `feat(backend): model AuditLog e serviço de registro`
+4. `feat(admin): registra ações de admin em endpoints com bypass de tenant`
+5. `test(admin): ação de admin gera audit log sem PII`
+6. `docs: archive da change`
+
+## C9 — `pt-br-routes`
+
+**Objetivo:** rotas do painel em pt-BR (ver `docs/ux/NAVIGATION.md`). Só renomear — sem mudança de comportamento.
+
+Commits:
+1. `docs(openspec): propõe change pt-br-routes`
+2. `refactor(frontend): /overview → /painel`
+3. `refactor(frontend): /residents → /moradores`
+4. `refactor(frontend): /visitors → /visitantes`
+5. `refactor(frontend): /vehicles → /veiculos e /access-control → /acessos`
+6. `feat(frontend): redirects das rotas antigas e auth-routes atualizado`
+7. `docs: archive da change`
+
+## C10 — `portaria-camera-qr`
+
+**Objetivo:** porteiro valida QR pela câmera (fallback: colar token).
+
+Commits:
+1. `docs(openspec): propõe change portaria-camera-qr`
+2. `build(frontend): adiciona biblioteca de leitura de QR`
+3. `feat(portaria): componente QrScanner com permissão de câmera`
+4. `feat(portaria): /portaria/validar usa scanner com fallback manual`
+5. `feat(portaria): feedback de resultado (válido, usado, expirado)`
+6. `docs: verificação manual e archive da change`
+
+## C11 — `veiculos-tag`
+
+**Objetivo:** CRUD de veículos + TAG por unidade (API + UI).
+
+Commits:
+1. `docs(openspec): propõe change veiculos-tag`
+2. `build(db): migration ajusta veículos (tag, public_id, condominio_id)` (se necessário)
+3. `feat(veiculos): schemas e endpoints de listagem/criação`
+4. `feat(veiculos): edição e soft delete`
+5. `test(veiculos): CRUD e isolamento de tenant`
+6. `feat(frontend): types e service de veículos`
+7. `feat(frontend): página /veiculos com listagem e formulário`
+8. `docs: archive da change`
+
+## C12 — `logs-retention`
+
+**Objetivo:** logs de acesso com mais de 6 meses são expurgados.
+
+Commits:
+1. `docs(openspec): propõe change logs-retention`
+2. `feat(backend): comando de expurgo de logs_acesso > 6 meses`
+3. `test(backend): expurgo mantém logs recentes`
+4. `chore(scripts): script/agendamento local do expurgo`
+5. `docs: SECURITY.md (retenção) e archive da change`
+
+## C13 — `mvp-readiness`
+
+**Objetivo:** fechar a definição de pronto do MVP.
+
+Commits:
+1. `docs(openspec): propõe change mvp-readiness`
+2. `test(portaria): smoke do fluxo feliz (criar visitante → gerar QR → validar)`
+3. `chore(backend): garante que logs da aplicação não contêm CPF/senha/token`
+4. `docs: README alinhado ao Condora e ao MVP`
+5. `docs: checklist SCOPE §7 marcado e ROADMAP Fase 1 concluída`
+
+---
+
+## Fora deste plano
+
+Fase 2 e 3 do [ROADMAP.md](./ROADMAP.md). Entram só depois do C13, cada uma com sua change (e ADR se tocar PII, hardware ou modelo de tenant).
