@@ -6,6 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, require_admin, require_sindico
+from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
 from app.models.models import Bloco, Morador, Unidade
@@ -24,18 +25,19 @@ def _validar_unidade_para_tipo(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Admin não deve ter unidade_id",
         )
-    if tipo == "porteiro":
+    if tipo in TIPOS_SO_COM_CONDOMINIO:
+        papel = tipo.capitalize()
         if unidade_id is not None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Porteiro não deve ter unidade_id",
+                detail=f"{papel} não deve ter unidade_id",
             )
         if condominio_id is None:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Porteiro precisa de condominio_id",
+                detail=f"{papel} precisa de condominio_id",
             )
-    if tipo in ("morador", "sindico") and unidade_id is None:
+    if tipo in TIPOS_COM_UNIDADE and unidade_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Morador e síndico precisam de unidade_id",
@@ -48,7 +50,7 @@ async def _resolver_condominio_id(
     condominio_id_input: uuid.UUID | None,
     db: AsyncSession,
 ) -> uuid.UUID | None:
-    if tipo in ("morador", "sindico"):
+    if tipo in TIPOS_COM_UNIDADE:
         unidade = await db.get(Unidade, unidade_id)
         if not unidade:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unidade não encontrada")
@@ -56,7 +58,7 @@ async def _resolver_condominio_id(
         if not bloco:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bloco não encontrado")
         return bloco.condominio_id
-    if tipo == "porteiro":
+    if tipo in TIPOS_SO_COM_CONDOMINIO:
         return condominio_id_input
     return None
 

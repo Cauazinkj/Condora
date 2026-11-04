@@ -8,13 +8,11 @@ import itertools
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.models.models import Bloco, Condominio, Morador, Unidade
 
 SENHA_PADRAO = "Senha@123"
-
-TIPOS_COM_UNIDADE = ("morador", "sindico")
-TIPOS_SO_COM_CONDOMINIO = ("porteiro", "gestor")
 
 _sequencia = itertools.count(1)
 _hash_senha_padrao: str | None = None

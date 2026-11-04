@@ -8,10 +8,10 @@
 
 ## 2. Papel gestor válido — `feat(auth): aceita papel gestor e rejeita tipo desconhecido`
 
-- [ ] 2.1 Criar `app/core/roles.py` com os papéis e grupos; `deps.py` passa a importar `TIPOS_VALIDOS` daí
-- [ ] 2.2 `MoradorCreate` e `TipoUpdateRequest` validam `tipo` contra `TIPOS_VALIDOS` (422)
-- [ ] 2.3 Cadastro e troca de papel tratam gestor como porteiro: sem unidade, `condominio_id` obrigatório
-- [ ] 2.4 Testes: unitários dos schemas; integração — login de gestor (200, `tipo=gestor`), admin cria gestor (201 com condomínio, 400 sem), `tipo` desconhecido 422 no cadastro e na troca de papel, troca para gestor sem condomínio 400
+- [x] 2.1 Criar `app/core/roles.py` com os papéis e grupos; `deps.py` e as factories de teste deixam de ter listas próprias
+- [x] 2.2 `MoradorCreate` e `TipoUpdateRequest` validam `tipo` contra `TIPOS_VALIDOS` (422)
+- [x] 2.3 Cadastro e troca de papel tratam gestor como porteiro: sem unidade, `condominio_id` obrigatório
+- [x] 2.4 Testes: unitários dos schemas; integração — login de gestor (200, `tipo=gestor`), admin cria gestor (201 com condomínio, 400 sem), `tipo` desconhecido 422 no cadastro e na troca de papel, troca para gestor sem condomínio 400
 
 ## 3. Rename — `refactor(auth): renomeia require_sindico para require_gestao`
 

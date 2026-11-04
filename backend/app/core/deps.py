@@ -10,8 +10,6 @@ from app.core.security import decode_token
 from app.db.database import get_db
 from app.models.models import Morador
 
-TIPOS_VALIDOS = frozenset({"admin", "sindico", "porteiro", "morador"})
-
 
 def _extract_token(request: Request) -> str | None:
     token = request.cookies.get("access_token")

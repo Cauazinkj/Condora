@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
 from app.core.deps import require_admin
+from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
 from app.models.models import Morador
@@ -66,9 +67,16 @@ async def alterar_tipo_morador(
     if not morador:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
 
-    if dados.tipo in ("admin", "porteiro"):
+    if dados.tipo == "admin":
         morador.unidade_id = None
-    elif dados.tipo in ("morador", "sindico") and morador.unidade_id is None:
+    elif dados.tipo in TIPOS_SO_COM_CONDOMINIO:
+        if morador.condominio_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"{dados.tipo.capitalize()} precisa de condominio_id",
+            )
+        morador.unidade_id = None
+    elif dados.tipo in TIPOS_COM_UNIDADE and morador.unidade_id is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Morador e síndico precisam de unidade_id",

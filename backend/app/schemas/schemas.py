@@ -6,6 +6,14 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr, field_validator
 import re
 
+from app.core.roles import TIPOS_VALIDOS
+
+
+def _validar_tipo(v: str) -> str:
+    if v not in TIPOS_VALIDOS:
+        raise ValueError("Tipo inválido")
+    return v
+
 
 # ─────────────────────────── AUTH ────────────────────────────
 
@@ -37,9 +45,7 @@ class TipoUpdateRequest(BaseModel):
     @field_validator("tipo")
     @classmethod
     def validar_tipo(cls, v: str) -> str:
-        if v not in ("admin", "sindico", "porteiro", "morador"):
-            raise ValueError("Tipo inválido")
-        return v
+        return _validar_tipo(v)
 
 
 # ─────────────────────────── MORADOR ──────────────────────────
@@ -64,6 +70,11 @@ class MoradorCreate(MoradorBase):
     unidade_id: Optional[uuid.UUID] = None
     condominio_id: Optional[uuid.UUID] = None
     password: str
+
+    @field_validator("tipo")
+    @classmethod
+    def validar_tipo(cls, v: str) -> str:
+        return _validar_tipo(v)
 
     @field_validator("unidade_id", "condominio_id", mode="before")
     @classmethod
