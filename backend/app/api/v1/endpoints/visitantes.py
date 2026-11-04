@@ -114,7 +114,12 @@ async def validar_qrcode(
     db: AsyncSession = Depends(get_db),
     porteiro: Morador = Depends(require_porteiro),
 ):
-    resultado = await QRCodeService.validar_qr(db, body.codigo)
+    if porteiro.condominio_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Usuário sem condomínio vinculado",
+        )
+    resultado = await QRCodeService.validar_qr(db, body.codigo, porteiro.condominio_id)
 
     visitante_id = resultado.get("visitante_id")
     if visitante_id and isinstance(visitante_id, uuid.UUID):

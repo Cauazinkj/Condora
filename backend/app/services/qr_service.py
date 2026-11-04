@@ -64,7 +64,7 @@ class QRCodeService:
         return acesso, imagem_base64
 
     @staticmethod
-    async def validar_qr(db: AsyncSession, codigo: str) -> dict:
+    async def validar_qr(db: AsyncSession, codigo: str, condominio_id: uuid.UUID | None) -> dict:
         try:
             token = uuid.UUID(codigo.strip())
         except (ValueError, TypeError):
@@ -83,6 +83,10 @@ class QRCodeService:
         if not acesso:
             return {"valido": False, "motivo": "QR Code não encontrado"}
 
+        visitante = acesso.visitante
+        if condominio_id is None or visitante is None or visitante.condominio_id != condominio_id:
+            return {"valido": False, "motivo": "QR Code não encontrado"}
+
         agora = datetime.now(timezone.utc)
 
         if acesso.usado:
@@ -96,9 +100,9 @@ class QRCodeService:
 
         acesso.usado = True
 
-        visitante = acesso.visitante
         unidade = acesso.unidade_destino
-        bloco_nome = unidade.bloco.nome if unidade and unidade.bloco else ""
+        bloco = await db.get(Bloco, unidade.bloco_id) if unidade else None
+        bloco_nome = bloco.nome if bloco else ""
 
         return {
             "valido": True,

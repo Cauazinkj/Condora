@@ -23,8 +23,8 @@
 
 ## 5. Validação de QR — `fix(visitantes): validação não revela nem consome QR de outro condomínio`
 
-- [ ] 5.1 `validar_qr` recebe o `condominio_id` do porteiro e, fora do tenant, devolve o mesmo resultado de token desconhecido sem marcar `usado`; porteiro sem condomínio recebe 403 e o service não roda
-- [ ] 5.2 Testes: resposta sem nome, CPF, unidade e ids; o QR segue válido para o porteiro do condomínio que o emitiu; log sem `visitante_id` do outro condomínio
+- [x] 5.1 `validar_qr` recebe o `condominio_id` do porteiro e, fora do tenant, devolve o mesmo resultado de token desconhecido sem marcar `usado`; porteiro sem condomínio recebe 403 e o service não roda
+- [x] 5.2 Testes: resposta sem nome, CPF, unidade e ids; o QR segue válido para o porteiro do condomínio que o emitiu; log sem `visitante_id` do outro condomínio
 
 ## 6. Resumo da portaria — `fix(portaria): resumo recusa usuário sem condomínio`
 
