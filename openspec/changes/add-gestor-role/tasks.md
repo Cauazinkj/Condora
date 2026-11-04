@@ -35,8 +35,8 @@
 
 ## 7. Testes no frontend — `build(frontend): Vitest para testes unitários`
 
-- [ ] 7.1 Adicionar `vitest` como devDependency e script `test`
-- [ ] 7.2 Testes de caracterização de `lib/auth-routes.ts` (comportamento atual); verificar `npm test` e `type-check`
+- [x] 7.1 Adicionar `vitest` como devDependency e script `test`
+- [x] 7.2 Testes de caracterização de `lib/auth-routes.ts` (comportamento atual); verificar `npm test` e `type-check`
 
 ## 8. Gestor no frontend — `feat(frontend): papel gestor em tipos, rotas e cadastro`
 
