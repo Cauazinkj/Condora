@@ -40,7 +40,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C1 | `alembic-only-migrations` | D-30, D-31 | — | sim (`000`) | ✅ |
 | C2 | `backend-test-foundation` | Fase 1 #12 | — | não | ✅ |
 | C3 | `add-gestor-role` | D-03 | gestor, sindico, admin | não | ✅ |
-| C4 | `tenant-isolation-hardening` | D-11 | todos | não | ⬜ |
+| C4 | `tenant-isolation-hardening` | D-11 | todos | não | ✅ |
 | C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim | ⬜ |
 | C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim | ⬜ |
 | C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ⬜ |
@@ -115,19 +115,22 @@ Fora da change, no caminho: `chore(frontend): ignora cache incremental do tsc` e
 
 ## C4 — `tenant-isolation-hardening`
 
-**Objetivo:** todo endpoint com `{id}` nega acesso cross-tenant com 404.
+**Objetivo:** recurso de outro condomínio responde 404, com o mesmo corpo de um id inexistente.
 
-Commits:
+Commits (detalhe em `openspec/changes/archive/2026-11-04-tenant-isolation-hardening/tasks.md`):
 1. `docs(openspec): propõe change tenant-isolation-hardening`
-2. `refactor(backend): helper get_in_tenant_or_404 em deps`
-3. `fix(moradores): GET/PATCH/DELETE por id usam helper de tenant`
-4. `fix(visitantes): geração de QR e listagem usam helper de tenant`
-5. `fix(condominios): blocos/unidades usam helper de tenant`
+2. `refactor(tenant): helper get_in_tenant_or_404`
+3. `fix(moradores): GET e PATCH por id respondem 404 cross-tenant`
+4. `fix(visitantes): QR não cruza condomínio`
+5. `fix(visitantes): validação não revela nem consome QR de outro condomínio`
 6. `fix(portaria): resumo recusa usuário sem condomínio`
-7. `test(tenant): matriz cross-tenant 404 e papel errado 403 por endpoint`
-8. `docs: archive da change`
+7. `test(tenant): papel sem a operação recebe 403 sem revelar se o id existe`
+8. `docs(rbac): registra 404 cross-tenant`
+9. `docs(openspec): arquiva change tenant-isolation-hardening`
 
-Achados da C3 a cobrir aqui: síndico **com** unidade gera QR para unidade de qualquer condomínio (o ramo de checagem só roda sem unidade); `/portaria/resumo` com usuário sem `condominio_id` filtra por `IS NULL` (a C3 já protegeu `acessos-recentes`).
+Rotas exclusivas de admin não mudaram de código: o 403 da dependência já é igual para id existente e inexistente, e o grupo 7 trava isso com teste.
+
+Fica de fora, sem change dona: morador ainda lista todos os visitantes do condomínio. `visitantes` não tem coluna de quem cadastrou, e esta change não tem migration.
 
 ## C5 — `qr-access-rules`
 
