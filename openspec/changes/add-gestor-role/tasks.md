@@ -46,7 +46,7 @@
 
 ## 9. Documentação — `docs(rbac): registra implementação do papel gestor`
 
-- [ ] 9.1 Atualizar `docs/domain/RBAC.md` com o estado implementado e as regras de criação no tenant
+- [x] 9.1 Atualizar `docs/domain/RBAC.md` com o estado implementado e as regras de criação no tenant
 
 ## Workflow follow-up
 
