@@ -33,7 +33,7 @@
 
 ## 7. Rotas exclusivas de admin — `test(tenant): papel sem a operação recebe 403 sem revelar se o id existe`
 
-- [ ] 7.1 Testes de `GET /condominios/{id}/blocos` e `PATCH /admin/moradores/{id}/tipo`: gestor recebe 403 tanto para um id que existe quanto para um UUID aleatório
+- [x] 7.1 Testes de `GET /condominios/{id}/blocos` e `PATCH /admin/moradores/{id}/tipo`: gestor recebe 403 tanto para um id que existe quanto para um UUID aleatório
 
 ## 8. Documentação — `docs(rbac): registra 404 cross-tenant`
 
