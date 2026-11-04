@@ -19,8 +19,8 @@
 
 ## 4. Migration no start do container — `build(docker): backend aplica alembic upgrade head ao subir`
 
-- [ ] 4.1 Alterar `command` do serviço `backend` no `docker-compose.yml` para rodar `alembic upgrade head` antes do `uvicorn`
-- [ ] 4.2 Com volume do banco vazio, rodar `docker compose up -d backend` e verificar que as tabelas existem e `GET /health` → 200
+- [x] 4.1 Alterar `command` do serviço `backend` no `docker-compose.yml` para rodar `alembic upgrade head` antes do `uvicorn`
+- [x] 4.2 Com volume do banco vazio, rodar `docker compose up -d backend` e verificar que as tabelas existem e `GET /health` → 200
 
 ## 5. Documentação — `docs: README com fluxo de migration só por Alembic`
 
