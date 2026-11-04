@@ -15,7 +15,7 @@
 
 ## 3. Sync de tenancy e moradores — `docs(openspec): specs tenancy e moradores com 404 cross-tenant e gestão por gestor`
 
-- [ ] 3.1 Commitar só `openspec/specs/tenancy/` e `openspec/specs/moradores/` e verificar que "Cross-tenant access denial" exige HTTP 404
+- [x] 3.1 Commitar só `openspec/specs/tenancy/` e `openspec/specs/moradores/` e verificar que "Cross-tenant access denial" exige HTTP 404
 
 ## 4. Sync de visitantes e portaria — `docs(openspec): specs visitantes e portaria com QR de entrada geral e câmera`
 
