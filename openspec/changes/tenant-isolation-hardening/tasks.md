@@ -13,8 +13,8 @@
 
 ## 3. Moradores por id — `fix(moradores): GET e PATCH por id respondem 404 cross-tenant`
 
-- [ ] 3.1 `GET`, `PATCH` e `DELETE /moradores/{id}` usam o helper; o próprio id continua acessível; listagem recusa não-admin sem `condominio_id` com 403
-- [ ] 3.2 Testes de integração para gestor e síndico: o corpo do 404 de outro condomínio é igual ao de um id inexistente; porteiro recebe 403 no próprio condomínio e 404 no outro; admin lê os dois; usuário sem condomínio lê a si mesmo e recebe 404 num registro de `condominio_id` nulo
+- [x] 3.1 `GET`, `PATCH` e `DELETE /moradores/{id}` usam o helper; o próprio id continua acessível; listagem recusa não-admin sem `condominio_id` com 403
+- [x] 3.2 Testes de integração para gestor e síndico: o corpo do 404 de outro condomínio é igual ao de um id inexistente; porteiro recebe 403 no próprio condomínio e 404 no outro; admin lê os dois; usuário sem condomínio lê a si mesmo e recebe 404 num registro de `condominio_id` nulo
 
 ## 4. Geração de QR — `fix(visitantes): QR não cruza condomínio`
 

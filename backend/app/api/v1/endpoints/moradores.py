@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_current_user, require_gestao
+from app.core.deps import get_current_user, get_in_tenant_or_404, require_gestao
 from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_GESTAO, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
@@ -61,12 +61,6 @@ async def _resolver_condominio_id(
     if tipo in TIPOS_SO_COM_CONDOMINIO:
         return condominio_id_input
     return None
-
-
-def _mesmo_condominio(usuario: Morador, alvo: Morador) -> bool:
-    if usuario.tipo == "admin":
-        return True
-    return usuario.condominio_id == alvo.condominio_id
 
 
 def _exigir_condominio(usuario: Morador) -> uuid.UUID:
@@ -146,6 +140,7 @@ async def listar_moradores(
     query = select(Morador).where(Morador.ativo == ativo)
 
     if usuario.tipo != "admin":
+        _exigir_condominio(usuario)
         query = query.where(Morador.condominio_id == usuario.condominio_id)
 
     if busca:
@@ -164,17 +159,18 @@ async def buscar_morador(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(get_current_user),
 ):
-    if usuario.tipo not in ("admin", *TIPOS_GESTAO) and usuario.id != morador_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
-
     resultado = await db.execute(select(Morador).where(Morador.id == morador_id))
     morador = resultado.scalar_one_or_none()
 
-    if not morador:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
-
-    if not _mesmo_condominio(usuario, morador):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
+    if morador is None or morador.id != usuario.id:
+        get_in_tenant_or_404(
+            usuario,
+            morador,
+            morador.condominio_id if morador else None,
+            "Morador não encontrado",
+        )
+        if usuario.tipo not in ("admin", *TIPOS_GESTAO):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
 
     return morador
 
@@ -186,17 +182,18 @@ async def atualizar_morador(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(get_current_user),
 ):
-    if usuario.tipo != "admin" and usuario.id != morador_id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
-
     resultado = await db.execute(select(Morador).where(Morador.id == morador_id))
     morador = resultado.scalar_one_or_none()
 
-    if not morador:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
-
-    if not _mesmo_condominio(usuario, morador):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
+    if morador is None or morador.id != usuario.id:
+        get_in_tenant_or_404(
+            usuario,
+            morador,
+            morador.condominio_id if morador else None,
+            "Morador não encontrado",
+        )
+        if usuario.tipo != "admin":
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
 
     campos_atualizados = dados.model_dump(exclude_unset=True)
     for campo, valor in campos_atualizados.items():
@@ -218,9 +215,12 @@ async def desativar_morador(
 
     resultado = await db.execute(select(Morador).where(Morador.id == morador_id))
     morador = resultado.scalar_one_or_none()
-
-    if not morador or not _mesmo_condominio(usuario, morador):
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
+    get_in_tenant_or_404(
+        usuario,
+        morador,
+        morador.condominio_id if morador else None,
+        "Morador não encontrado",
+    )
 
     morador.ativo = False
     await db.flush()
