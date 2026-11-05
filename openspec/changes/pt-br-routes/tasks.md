@@ -28,7 +28,7 @@
 
 ## 7. Documentação — `docs(ux): navegação pt-BR está no ar`
 
-- [ ] 7.1 Atualizar `docs/ux/NAVIGATION.md` e a pendência do `RBAC.md`
+- [x] 7.1 Atualizar `docs/ux/NAVIGATION.md` e a pendência do `RBAC.md`
 
 ## Workflow follow-up
 
