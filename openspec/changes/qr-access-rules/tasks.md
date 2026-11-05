@@ -8,7 +8,7 @@
 
 ## 2. Migration — `build(db): migration 005 torna unidade do QR opcional e cpf do visitante obrigatório`
 
-- [ ] 2.1 `unidade_destino_id` nulo e `cpf` `NOT NULL`, sem backfill; a cadeia do Alembic inclui `005`
+- [x] 2.1 `unidade_destino_id` nulo e `cpf` `NOT NULL`, sem backfill; a cadeia do Alembic inclui `005`
 
 ## 3. Rename — `refactor(visitantes): renomeia require_residente para require_autoriza_visita`
 
