@@ -43,7 +43,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C4 | `tenant-isolation-hardening` | D-11 | todos | não | ✅ |
 | C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim (`005`) | ✅ |
 | C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim (`006`) | ✅ |
-| C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ⬜ |
+| C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ✅ |
 | C8 | `admin-audit-log` | D-16 | admin | sim | ⬜ |
 | C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ⬜ |
 | C10 | `portaria-camera-qr` | D-04 | porteiro | não | ⬜ |
@@ -170,15 +170,18 @@ Commits (detalhe em `openspec/changes/archive/2026-11-05-public-id-external-iden
 
 ## C7 — `cpf-masking`
 
-**Objetivo:** CPF mascarado (`***.***.***-XX`) em listagens.
+**Objetivo:** CPF mascarado (`***.***.***-XX`) em listagens e na validação do QR.
 
-Commits:
+Sem migration. `/me`, o cadastro e o perfil por id continuam com o CPF completo. As telas só mostram o campo da API.
+
+Commits (detalhe em `openspec/changes/archive/2026-11-05-cpf-masking/tasks.md`):
 1. `docs(openspec): propõe change cpf-masking`
-2. `feat(backend): utilitário mask_cpf e schema de listagem com CPF mascarado`
+2. `feat(backend): mask_cpf`
 3. `feat(moradores): listagem retorna CPF mascarado`
-4. `feat(visitantes): listagem e validação de QR retornam CPF mascarado`
+4. `feat(visitantes): listagem e validação de QR mascaram CPF`
 5. `test(backend): nenhuma listagem retorna CPF completo`
-6. `docs: archive da change`
+6. `docs(rbac): registra máscara de CPF nas listagens`
+7. `docs(openspec): arquiva change cpf-masking`
 
 ## C8 — `admin-audit-log`
 
