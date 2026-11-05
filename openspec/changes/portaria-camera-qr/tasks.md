@@ -12,7 +12,7 @@
 
 ## 3. Scanner — `feat(portaria): componente QrScanner com permissão de câmera`
 
-- [ ] 3.1 Componente lê a câmera e avisa se ela for recusada. Teste cobre `tokenDoQr` (só UUID) e a mensagem de câmera indisponível
+- [x] 3.1 Componente lê a câmera e avisa se ela for recusada. Teste cobre `tokenDoQr` (só UUID) e a mensagem de câmera indisponível
 
 ## 4. Página — `feat(portaria): /portaria/validar usa scanner com fallback manual`
 
