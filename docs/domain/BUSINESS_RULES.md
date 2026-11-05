@@ -50,7 +50,7 @@
 | BR-041 | QR contém **somente** `token_acesso` (alta entropia). Sem CPF, nome ou IDs. |
 | BR-042 | Janela `valido_de` … `valido_ate`. Fora → negado + log. |
 | BR-043 | **Uso único** após validação ok (D-12). |
-| BR-044 | Geram QR: `morador`, `gestor`, `sindico`. Valida: `porteiro`. |
+| BR-044 | Geram QR: `morador`, `gestor`, `sindico`, `admin`. Valida: `porteiro`. |
 | BR-045 | Toda validação gera `LogAcesso` com `condominio_id` do porteiro. |
 | BR-046 | QR libera acesso à **entrada geral do condomínio** (catraca/portaria central). Não exige unidade destino. |
 | BR-047 | `unidade_destino` / observação de destino é **opcional** (ajuda o porteiro: “visitar casa 14”). |

@@ -30,11 +30,11 @@
 
 ## 7. Frontend — `feat(frontend): CPF obrigatório e unidade opcional no QR`
 
-- [ ] 7.1 Formulário exige CPF, unidade deixa de ser obrigatória e janela acima de 24 horas não é enviada. `npm test` e `type-check`
+- [x] 7.1 Formulário exige CPF, unidade deixa de ser obrigatória e janela acima de 24 horas não é enviada. `npm test` e `type-check`
 
 ## 8. Documentação — `docs: regras de QR alinhadas ao código`
 
-- [ ] 8.1 Atualizar `docs/domain/BUSINESS_RULES.md` (admin gera QR) e a pendência do `RBAC.md`
+- [x] 8.1 Atualizar `docs/domain/BUSINESS_RULES.md` (admin gera QR) e a pendência do `RBAC.md`
 
 ## Workflow follow-up
 

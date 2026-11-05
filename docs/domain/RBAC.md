@@ -82,13 +82,13 @@ Quem não é admin e não tem `condominio_id` não casa com registro de `condomi
 |-------------|--------|-----|
 | `require_admin` | admin | CRUD de condomínios, troca de papel |
 | `require_gestao` | admin, gestor, sindico | listar/criar/desativar usuários, listar unidades |
-| `require_residente` | morador, gestor, sindico | gerar QR |
+| `require_autoriza_visita` | morador, gestor, sindico, admin | gerar QR |
 | `require_porteiro` | porteiro | validar QR, `/portaria/resumo` |
 | `require_leitura_acessos` | porteiro, gestor, sindico | `/portaria/acessos-recentes` |
 
 - Frontend: `frontend/src/lib/auth-routes.ts` (home e rotas por papel; testes em `auth-routes.test.ts`).
 
-**Pendências conhecidas:** rotas de gestão ainda em inglês (`/overview`, `/residents`…) até a C9; admin ainda não gera QR (`require_residente`) até a C5.
+**Pendências conhecidas:** rotas de gestão ainda em inglês (`/overview`, `/residents`…) até a C9.
 
 ## API — checklist por endpoint
 
