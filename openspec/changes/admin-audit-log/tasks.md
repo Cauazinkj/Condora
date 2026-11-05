@@ -8,7 +8,7 @@
 
 ## 2. Migration — `build(db): migration 007 cria audit_logs`
 
-- [ ] 2.1 Tabela sem colunas de PII. Cadeia do Alembic inclui `007`
+- [x] 2.1 Tabela sem colunas de PII. Cadeia do Alembic inclui `007`
 
 ## 3. Serviço — `feat(backend): registra ação de admin sem PII`
 
