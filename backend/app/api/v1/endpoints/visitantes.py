@@ -5,12 +5,12 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, get_in_tenant_or_404, require_porteiro, require_residente
 from app.db.database import get_db
-from app.models.models import Bloco, LogAcesso, Morador, Unidade, Visitante
+from app.models.models import AcessoQR, Bloco, LogAcesso, Morador, Unidade, Visitante
 from app.schemas.schemas import (
     AcessoQRCreate,
     AcessoQRResponse,
@@ -35,7 +35,11 @@ async def cadastrar_visitante(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(get_current_user),
 ):
-    visitante = Visitante(**dados.model_dump(), condominio_id=usuario.condominio_id)
+    visitante = Visitante(
+        **dados.model_dump(),
+        condominio_id=usuario.condominio_id,
+        registrado_por_id=usuario.id,
+    )
     db.add(visitante)
     await db.flush()
     await db.refresh(visitante)
@@ -55,6 +59,16 @@ async def listar_visitantes(
                 detail="Usuário sem condomínio vinculado",
             )
         query = query.where(Visitante.condominio_id == usuario.condominio_id)
+        if usuario.tipo == "morador":
+            autorizados = select(AcessoQR.visitante_id).where(
+                AcessoQR.morador_autorizador_id == usuario.id
+            )
+            query = query.where(
+                or_(
+                    Visitante.registrado_por_id == usuario.id,
+                    Visitante.id.in_(autorizados),
+                )
+            )
     resultado = await db.execute(query)
     return resultado.scalars().all()
 

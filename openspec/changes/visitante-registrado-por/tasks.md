@@ -12,8 +12,8 @@
 
 ## 3. Listagem — `feat(visitantes): morador lista só quem cadastrou ou autorizou`
 
-- [ ] 3.1 `POST /visitantes` grava `registrado_por_id`; `GET` do morador filtra por cadastro ou QR autorizado, dentro do condomínio
-- [ ] 3.2 Testes: morador não vê visitante do vizinho; vê o que cadastrou; vê o que autorizou e outro cadastrou; gestor continua vendo o condomínio
+- [x] 3.1 `POST /visitantes` grava `registrado_por_id`; `GET` do morador filtra por cadastro ou QR autorizado, dentro do condomínio
+- [x] 3.2 Testes: morador não vê visitante do vizinho; vê o que cadastrou; vê o que autorizou e outro cadastrou; gestor continua vendo o condomínio
 
 ## 4. Documentação — `docs(rbac): registra autor do visitante`
 

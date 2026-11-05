@@ -108,6 +108,9 @@ class Visitante(Base):
     cpf: Mapped[str | None] = mapped_column(String(14))
     telefone: Mapped[str | None] = mapped_column(String(20))
     foto_url: Mapped[str | None] = mapped_column(String(500))
+    registrado_por_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("moradores.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     acessos_qr: Mapped[list["AcessoQR"]] = relationship("AcessoQR", back_populates="visitante")
