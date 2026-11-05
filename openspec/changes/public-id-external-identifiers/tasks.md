@@ -27,7 +27,7 @@
 
 ## 6. Contrato — `test(backend): respostas não contêm PK interna`
 
-- [ ] 6.1 Um teste percorre moradores, visitantes, condomínios e acessos recentes e recusa as chaves de PK interna
+- [x] 6.1 Um teste percorre moradores, visitantes, condomínios e acessos recentes e recusa as chaves de PK interna
 
 ## 7. Frontend — `feat(frontend): types e telas usam public_id`
 
