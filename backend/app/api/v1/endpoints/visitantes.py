@@ -2,6 +2,7 @@
 Endpoints de visitantes e geração de QR Code de acesso.
 """
 import uuid
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -80,6 +81,12 @@ async def gerar_qrcode(
     db: AsyncSession = Depends(get_db),
     morador: Morador = Depends(require_autoriza_visita),
 ):
+    if dados.valido_ate - dados.valido_de > timedelta(hours=24):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Validade do QR não pode passar de 24 horas",
+        )
+
     resultado = await db.execute(select(Visitante).where(Visitante.id == visitante_id))
     visitante = resultado.scalar_one_or_none()
     get_in_tenant_or_404(

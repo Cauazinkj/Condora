@@ -25,8 +25,8 @@
 
 ## 6. Janela de 24h — `feat(visitantes): limita validade do QR a 24h`
 
-- [ ] 6.1 Acima de 24 horas → 422; 24 horas exatas → 201
-- [ ] 6.2 Testes de uso único e de QR expirado (o expirado não é marcado como usado)
+- [x] 6.1 Acima de 24 horas → 422; 24 horas exatas → 201
+- [x] 6.2 Testes de uso único e de QR expirado (o expirado não é marcado como usado)
 
 ## 7. Frontend — `feat(frontend): CPF obrigatório e unidade opcional no QR`
 
