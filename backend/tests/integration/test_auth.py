@@ -82,7 +82,7 @@ async def test_token_do_porteiro_carrega_condominio_id(client, login_como):
 
 
 @pytest.mark.asyncio
-async def test_me_aceita_bearer_header(client, login_como):
+async def test_me_aceita_bearer_header(client, db, login_como):
     usuario = await login_como("sindico")
     token = client.cookies["access_token"]
     client.cookies.clear()
@@ -91,8 +91,9 @@ async def test_me_aceita_bearer_header(client, login_como):
 
     assert resposta.status_code == 200
     corpo = resposta.json()
-    assert corpo["id"] == str(usuario.id)
-    assert corpo["condominio_id"] == str(usuario.condominio_id)
+    assert corpo["public_id"] == str(usuario.public_id)
+    assert "id" not in corpo
+    assert "condominio_id" not in corpo
 
 
 # ─── Refresh ──────────────────────────────────────────────────────────────────

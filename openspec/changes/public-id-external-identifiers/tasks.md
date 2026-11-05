@@ -12,8 +12,8 @@
 
 ## 3. Moradores — `feat(moradores): rotas e respostas usam public_id`
 
-- [ ] 3.1 `GET`/`PATCH`/`DELETE /moradores/{public_id}`, troca de papel e `POST` resolvem `public_id`. Resposta não traz PK interna
-- [ ] 3.2 Testes: PK interna na rota tem o mesmo 404 de um UUID inexistente; listagem e `/me` trazem `public_id`
+- [x] 3.1 `GET`/`PATCH`/`DELETE /moradores/{public_id}`, troca de papel e `POST` resolvem `public_id`. Resposta não traz PK interna
+- [x] 3.2 Testes: PK interna na rota tem o mesmo 404 de um UUID inexistente; listagem e `/me` trazem `public_id`
 
 ## 4. Visitantes — `feat(visitantes): rotas e respostas usam public_id`
 

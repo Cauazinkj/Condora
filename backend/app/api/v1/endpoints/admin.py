@@ -6,7 +6,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
+from app.api.v1.endpoints.moradores import resposta_morador
 from app.core.deps import require_admin
+from app.core.identidade import por_public_id
 from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
@@ -52,18 +54,17 @@ async def setup_primeiro_admin(dados: AdminSetupRequest, db: AsyncSession = Depe
     db.add(admin)
     await db.flush()
     await db.refresh(admin)
-    return admin
+    return await resposta_morador(db, admin)
 
 
-@router.patch("/moradores/{morador_id}/tipo", response_model=MoradorResponse)
+@router.patch("/moradores/{public_id}/tipo", response_model=MoradorResponse)
 async def alterar_tipo_morador(
-    morador_id: uuid.UUID,
+    public_id: uuid.UUID,
     dados: TipoUpdateRequest,
     db: AsyncSession = Depends(get_db),
     _admin: Morador = Depends(require_admin),
 ):
-    result = await db.execute(select(Morador).where(Morador.id == morador_id))
-    morador = result.scalar_one_or_none()
+    morador = await por_public_id(db, Morador, public_id)
     if not morador:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Morador não encontrado")
 
@@ -85,4 +86,4 @@ async def alterar_tipo_morador(
     morador.tipo = dados.tipo
     await db.flush()
     await db.refresh(morador)
-    return morador
+    return await resposta_morador(db, morador)

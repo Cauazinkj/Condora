@@ -6,10 +6,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, get_in_tenant_or_404, require_gestao
+from app.core.identidade import por_public_id
 from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_GESTAO, TIPOS_SO_COM_CONDOMINIO
 from app.core.security import hash_password
 from app.db.database import get_db
-from app.models.models import Bloco, Morador, Unidade
+from app.models.models import Bloco, Condominio, Morador, Unidade
 from app.schemas.schemas import MoradorCreate, MoradorResponse, MoradorUpdate
 
 router = APIRouter(prefix="/moradores", tags=["Moradores"])
@@ -72,9 +73,36 @@ def _exigir_condominio(usuario: Morador) -> uuid.UUID:
     return usuario.condominio_id
 
 
+async def resposta_morador(db: AsyncSession, morador: Morador) -> MoradorResponse:
+    unidade_public_id = None
+    if morador.unidade_id is not None:
+        unidade = await db.get(Unidade, morador.unidade_id)
+        unidade_public_id = unidade.public_id if unidade else None
+    condominio_public_id = None
+    if morador.condominio_id is not None:
+        condominio = await db.get(Condominio, morador.condominio_id)
+        condominio_public_id = condominio.public_id if condominio else None
+    return MoradorResponse(
+        public_id=morador.public_id,
+        unidade_public_id=unidade_public_id,
+        condominio_public_id=condominio_public_id,
+        nome=morador.nome,
+        cpf=morador.cpf,
+        email=morador.email,
+        telefone=morador.telefone,
+        tipo=morador.tipo,
+        foto_url=morador.foto_url,
+        ativo=morador.ativo,
+        created_at=morador.created_at,
+    )
+
+
 @router.get("/me", response_model=MoradorResponse)
-async def meu_perfil(usuario: Morador = Depends(get_current_user)):
-    return usuario
+async def meu_perfil(
+    db: AsyncSession = Depends(get_db),
+    usuario: Morador = Depends(get_current_user),
+):
+    return await resposta_morador(db, usuario)
 
 
 @router.post("", response_model=MoradorResponse, status_code=status.HTTP_201_CREATED)
@@ -83,20 +111,32 @@ async def criar_morador(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(require_gestao),
 ):
-    condominio_informado = dados.condominio_id
+    unidade_id = None
+    if dados.unidade_public_id is not None:
+        unidade = await por_public_id(db, Unidade, dados.unidade_public_id)
+        if unidade is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unidade não encontrada")
+        unidade_id = unidade.id
+
+    condominio_informado = None
+    if dados.condominio_public_id is not None:
+        condominio = await por_public_id(db, Condominio, dados.condominio_public_id)
+        if condominio is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Condomínio não encontrado")
+        condominio_informado = condominio.id
+
     if usuario.tipo != "admin":
         if dados.tipo == "admin":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Apenas admin cria usuários admin",
             )
-        # Gestão só cria no próprio condomínio, ignorando o que vier no corpo.
         condominio_informado = _exigir_condominio(usuario)
 
-    _validar_unidade_para_tipo(dados.tipo, dados.unidade_id, condominio_informado)
+    _validar_unidade_para_tipo(dados.tipo, unidade_id, condominio_informado)
 
     condominio_id = await _resolver_condominio_id(
-        dados.tipo, dados.unidade_id, condominio_informado, db
+        dados.tipo, unidade_id, condominio_informado, db
     )
     if usuario.tipo != "admin" and condominio_id != usuario.condominio_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unidade não encontrada")
@@ -114,7 +154,7 @@ async def criar_morador(
 
     morador = Morador(
         condominio_id=condominio_id,
-        unidade_id=dados.unidade_id,
+        unidade_id=unidade_id,
         nome=dados.nome,
         cpf=dados.cpf,
         email=str(dados.email),
@@ -125,7 +165,7 @@ async def criar_morador(
     db.add(morador)
     await db.flush()
     await db.refresh(morador)
-    return morador
+    return await resposta_morador(db, morador)
 
 
 @router.get("", response_model=list[MoradorResponse])
@@ -150,17 +190,17 @@ async def listar_moradores(
 
     query = query.offset((page - 1) * per_page).limit(per_page)
     resultado = await db.execute(query)
-    return resultado.scalars().all()
+    moradores = resultado.scalars().all()
+    return [await resposta_morador(db, morador) for morador in moradores]
 
 
-@router.get("/{morador_id}", response_model=MoradorResponse)
+@router.get("/{public_id}", response_model=MoradorResponse)
 async def buscar_morador(
-    morador_id: uuid.UUID,
+    public_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(get_current_user),
 ):
-    resultado = await db.execute(select(Morador).where(Morador.id == morador_id))
-    morador = resultado.scalar_one_or_none()
+    morador = await por_public_id(db, Morador, public_id)
 
     if morador is None or morador.id != usuario.id:
         get_in_tenant_or_404(
@@ -172,18 +212,17 @@ async def buscar_morador(
         if usuario.tipo not in ("admin", *TIPOS_GESTAO):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
 
-    return morador
+    return await resposta_morador(db, morador)
 
 
-@router.patch("/{morador_id}", response_model=MoradorResponse)
+@router.patch("/{public_id}", response_model=MoradorResponse)
 async def atualizar_morador(
-    morador_id: uuid.UUID,
+    public_id: uuid.UUID,
     dados: MoradorUpdate,
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(get_current_user),
 ):
-    resultado = await db.execute(select(Morador).where(Morador.id == morador_id))
-    morador = resultado.scalar_one_or_none()
+    morador = await por_public_id(db, Morador, public_id)
 
     if morador is None or morador.id != usuario.id:
         get_in_tenant_or_404(
@@ -201,20 +240,19 @@ async def atualizar_morador(
 
     await db.flush()
     await db.refresh(morador)
-    return morador
+    return await resposta_morador(db, morador)
 
 
-@router.delete("/{morador_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{public_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def desativar_morador(
-    morador_id: uuid.UUID,
+    public_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(require_gestao),
 ):
     if usuario.tipo != "admin":
         _exigir_condominio(usuario)
 
-    resultado = await db.execute(select(Morador).where(Morador.id == morador_id))
-    morador = resultado.scalar_one_or_none()
+    morador = await por_public_id(db, Morador, public_id)
     get_in_tenant_or_404(
         usuario,
         morador,

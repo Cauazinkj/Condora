@@ -24,8 +24,8 @@ async def test_lista_apenas_usuarios_do_proprio_condominio(client, db, login_com
     resposta = await client.get("/api/v1/moradores")
 
     assert resposta.status_code == 200
-    ids = {u["id"] for u in resposta.json()}
-    assert ids == {str(vizinho.id), str(eu.id)}
+    ids = {u["public_id"] for u in resposta.json()}
+    assert ids == {str(vizinho.public_id), str(eu.public_id)}
     assert str(estranho.id) not in ids
 
 
@@ -41,7 +41,7 @@ async def test_busca_por_nome_fica_no_proprio_condominio(client, db, login_como,
     resposta = await client.get("/api/v1/moradores", params={"page": 1, "per_page": 20, "busca": "João"})
 
     assert resposta.status_code == 200
-    assert [u["id"] for u in resposta.json()] == [str(joao.id)]
+    assert [u["public_id"] for u in resposta.json()] == [str(joao.public_id)]
 
 
 @pytest.mark.asyncio
@@ -67,10 +67,10 @@ async def test_le_perfil_de_usuario_do_condominio(client, db, login_como, tipo):
     vizinho = await criar_usuario(db, "morador", condominio=condominio)
     await login_como(tipo, condominio=condominio)
 
-    resposta = await client.get(f"/api/v1/moradores/{vizinho.id}")
+    resposta = await client.get(f"/api/v1/moradores/{vizinho.public_id}")
 
     assert resposta.status_code == 200
-    assert resposta.json()["id"] == str(vizinho.id)
+    assert resposta.json()["public_id"] == str(vizinho.public_id)
 
 
 @pytest.mark.asyncio

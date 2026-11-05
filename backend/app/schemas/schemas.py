@@ -67,8 +67,8 @@ class MoradorBase(BaseModel):
 
 
 class MoradorCreate(MoradorBase):
-    unidade_id: Optional[uuid.UUID] = None
-    condominio_id: Optional[uuid.UUID] = None
+    unidade_public_id: Optional[uuid.UUID] = None
+    condominio_public_id: Optional[uuid.UUID] = None
     password: str
 
     @field_validator("tipo")
@@ -76,7 +76,7 @@ class MoradorCreate(MoradorBase):
     def validar_tipo(cls, v: str) -> str:
         return _validar_tipo(v)
 
-    @field_validator("unidade_id", "condominio_id", mode="before")
+    @field_validator("unidade_public_id", "condominio_public_id", mode="before")
     @classmethod
     def vazio_para_none(cls, v: object) -> object:
         if v == "":
@@ -91,14 +91,12 @@ class MoradorUpdate(BaseModel):
 
 
 class MoradorResponse(MoradorBase):
-    id: uuid.UUID
-    unidade_id: Optional[uuid.UUID] = None
-    condominio_id: Optional[uuid.UUID] = None
+    public_id: uuid.UUID
+    unidade_public_id: Optional[uuid.UUID] = None
+    condominio_public_id: Optional[uuid.UUID] = None
     foto_url: Optional[str] = None
     ativo: bool
     created_at: datetime
-
-    model_config = {"from_attributes": True}
 
 
 # ─────────────────────────── VISITANTE ────────────────────────
