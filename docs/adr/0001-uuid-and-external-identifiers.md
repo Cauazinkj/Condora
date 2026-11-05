@@ -47,6 +47,6 @@ O QR de acesso já usa `token_acesso` separado do `acessos_qr.id` — padrão co
 
 ## Critério de aceite desta ADR
 
-- [ ] Review marca D-10
-- [ ] Se aceita: change OpenSpec + migration Alembic
+- [x] Review marca D-10 (aceito em 2026-08-21)
+- [x] Se aceita: change OpenSpec + migration — `public-id-external-identifiers`, migration `006`
 - [ ] Se rejeita: manter UUID na API **e** checklist obrigatório de testes cross-tenant em todo endpoint com `{id}`

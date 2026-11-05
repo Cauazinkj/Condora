@@ -35,7 +35,7 @@
 
 ## 8. Documentação — `docs: ADR 0001 marcada como implementada`
 
-- [ ] 8.1 Critério de aceite da ADR e nota no `RBAC.md`
+- [x] 8.1 Critério de aceite da ADR e nota no `RBAC.md`
 
 ## Workflow follow-up
 
