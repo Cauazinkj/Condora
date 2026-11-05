@@ -8,7 +8,7 @@
 
 ## 2. Migration — `build(db): migration 006 adiciona public_id nas tabelas expostas`
 
-- [ ] 2.1 Coluna `public_id` única em condomínios, blocos, unidades, moradores, visitantes, veículos, acessos QR e logs; models geram `uuid4`. Cadeia do Alembic inclui `006`. Sem seeder
+- [x] 2.1 Coluna `public_id` única em condomínios, blocos, unidades, moradores, visitantes, veículos, acessos QR e logs; models geram `uuid4`. Cadeia do Alembic inclui `006`. Sem seeder
 
 ## 3. Moradores — `feat(moradores): rotas e respostas usam public_id`
 
