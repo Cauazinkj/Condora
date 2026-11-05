@@ -130,7 +130,7 @@ Commits (detalhe em `openspec/changes/archive/2026-11-04-tenant-isolation-harden
 
 Rotas exclusivas de admin não mudaram de código: o 403 da dependência já é igual para id existente e inexistente, e o grupo 7 trava isso com teste.
 
-Fica de fora, sem change dona: morador ainda lista todos os visitantes do condomínio. `visitantes` não tem coluna de quem cadastrou, e esta change não tem migration.
+A listagem "morador só vê quem cadastrou ou autorizou" ficou para a change `visitante-registrado-por` (migration `004`, coluna nula, sem seeder: não havia visitante no banco e autor antigo não dá para inventar).
 
 ## C5 — `qr-access-rules`
 

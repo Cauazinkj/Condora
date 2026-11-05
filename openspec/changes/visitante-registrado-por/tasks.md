@@ -17,7 +17,7 @@
 
 ## 4. Documentação — `docs(rbac): registra autor do visitante`
 
-- [ ] 4.1 Atualizar `docs/domain/RBAC.md` e `docs/product/ACTION_PLAN.md` tirando o buraco "sem change dona"
+- [x] 4.1 Atualizar `docs/domain/RBAC.md` e `docs/product/ACTION_PLAN.md` tirando o buraco "sem change dona"
 
 ## Workflow follow-up
 

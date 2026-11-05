@@ -27,7 +27,7 @@
 | Criar morador / porteiro / gestor | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Soft delete no tenant | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Cadastrar visitante | ✅ | ✅ | ✅ | ✅ | ✅ |
-| Listar visitantes | ✅ | ✅ | ✅ | ✅ | 🔒 próprios / que autorizou |
+| Listar visitantes | ✅ | ✅ | ✅ | ✅ | 🔒 só quem cadastrou ou autorizou |
 | Gerar QR (acesso ao **condomínio**) | ✅ | ✅ | ✅ | ❌ | ✅ |
 | Validar QR (câmera) | ❌ | ❌ | ❌ | ✅ | ❌ |
 | Portaria resumo / acessos | ❌ | ✅ `/acessos` | ✅ | ✅ | ❌ |
@@ -88,7 +88,7 @@ Quem não é admin e não tem `condominio_id` não casa com registro de `condomi
 
 - Frontend: `frontend/src/lib/auth-routes.ts` (home e rotas por papel; testes em `auth-routes.test.ts`).
 
-**Pendências conhecidas:** rotas de gestão ainda em inglês (`/overview`, `/residents`…) até a C9; admin ainda não gera QR (`require_residente`) até a C5; morador ainda lista todos os visitantes do condomínio, porque `visitantes` não tem coluna de quem cadastrou.
+**Pendências conhecidas:** rotas de gestão ainda em inglês (`/overview`, `/residents`…) até a C9; admin ainda não gera QR (`require_residente`) até a C5.
 
 ## API — checklist por endpoint
 
