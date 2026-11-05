@@ -20,7 +20,7 @@
 
 ## 5. Feedback — `feat(portaria): feedback de válido, usado e expirado`
 
-- [ ] 5.1 Título próprio para permitido, já utilizado e expirado; as outras negativas mostram o `motivo`. Teste da classificação
+- [x] 5.1 Título próprio para permitido, já utilizado e expirado; as outras negativas mostram o `motivo`. Teste da classificação
 
 ## 6. Documentação — `docs(ux): portaria valida QR pela câmera`
 
