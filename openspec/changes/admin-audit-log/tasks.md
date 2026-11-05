@@ -20,11 +20,11 @@
 
 ## 5. Teste de integração — `test(admin): ação de admin gera audit log sem PII`
 
-- [ ] 5.1 Admin altera morador e a linha aponta ator, ação e condomínio. Gestor no próprio condomínio não gera linha. A linha não contém CPF, senha nem token
+- [x] 5.1 Admin altera morador e a linha aponta ator, ação e condomínio. Gestor no próprio condomínio não gera linha. A linha não contém CPF, senha nem token
 
 ## 6. Documentação — `docs(rbac): registra audit log do admin`
 
-- [ ] 6.1 Nota em `docs/domain/RBAC.md`
+- [x] 6.1 Nota em `docs/domain/RBAC.md`
 
 ## Workflow follow-up
 

@@ -86,7 +86,7 @@ Quem não é admin e não tem `condominio_id` não casa com registro de `condomi
 | `require_porteiro` | porteiro | validar QR, `/portaria/resumo` |
 | `require_leitura_acessos` | porteiro, gestor, sindico | `/portaria/acessos-recentes` |
 
-- Frontend: `frontend/src/lib/auth-routes.ts` (home e rotas por papel; testes em `auth-routes.test.ts`). A API identifica recurso por `public_id`; a PK interna não sai no JSON nem na rota. Listagens de moradores e visitantes, e a validação do QR, devolvem o CPF como `***.***.***-XX`.
+- Frontend: `frontend/src/lib/auth-routes.ts` (home e rotas por papel; testes em `auth-routes.test.ts`). A API identifica recurso por `public_id`; a PK interna não sai no JSON nem na rota. Listagens de moradores e visitantes, e a validação do QR, devolvem o CPF como `***.***.***-XX`. Ação de admin sobre dado de condomínio grava `audit_logs` (ator, ação, condomínio, `public_id` do recurso), sem CPF, senha ou token.
 
 **Pendências conhecidas:** rotas de gestão ainda em inglês (`/overview`, `/residents`…) até a C9.
 
