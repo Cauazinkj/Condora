@@ -17,8 +17,8 @@
 
 ## 4. Visitantes — `feat(visitantes): rotas e respostas usam public_id`
 
-- [ ] 4.1 Visitante, QR e validação usam `public_id`. Unidade de destino informada é `unidade_destino_public_id`
-- [ ] 4.2 Testes de geração, listagem e validação atualizados
+- [x] 4.1 Visitante, QR e validação usam `public_id`. Unidade de destino informada é `unidade_destino_public_id`
+- [x] 4.2 Testes de geração, listagem e validação atualizados
 
 ## 5. Condomínios e portaria — `feat(condominios): rotas e respostas usam public_id`
 

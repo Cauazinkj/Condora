@@ -120,7 +120,7 @@ class VisitanteCreate(VisitanteBase):
 
 
 class VisitanteResponse(VisitanteBase):
-    id: uuid.UUID
+    public_id: uuid.UUID
     foto_url: Optional[str] = None
     created_at: datetime
 
@@ -157,15 +157,15 @@ class VeiculoResponse(VeiculoBase):
 # ─────────────────────────── QR CODE ──────────────────────────
 
 class AcessoQRCreate(BaseModel):
-    visitante_id: uuid.UUID
-    unidade_destino_id: Optional[uuid.UUID] = None
+    visitante_public_id: uuid.UUID
+    unidade_destino_public_id: Optional[uuid.UUID] = None
     valido_de: datetime
     valido_ate: datetime
     observacao: Optional[str] = None
 
 
 class AcessoQRResponse(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     token_acesso: uuid.UUID
     imagem_qr_base64: str
     valido_de: datetime
@@ -175,7 +175,7 @@ class AcessoQRResponse(BaseModel):
 
 
 class ValidarQRVisitanteBrief(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     nome: str
     cpf: Optional[str] = None
 
@@ -190,8 +190,8 @@ class ValidarQRResponse(BaseModel):
     motivo: Optional[str] = None
     visitante: Optional[ValidarQRVisitanteBrief] = None
     unidade: Optional[ValidarQRUnidadeBrief] = None
-    visitante_id: Optional[uuid.UUID] = None
-    unidade_destino_id: Optional[uuid.UUID] = None
+    visitante_public_id: Optional[uuid.UUID] = None
+    unidade_destino_public_id: Optional[uuid.UUID] = None
 
 
 # ─────────────────────────── LOG ACESSO ───────────────────────

@@ -4,13 +4,15 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from sqlalchemy import select
+
 from app.models.models import AcessoQR
 from tests.factories import criar_condominio
 
 
 def _corpo(visitante_id, de: datetime, ate: datetime) -> dict:
     return {
-        "visitante_id": str(visitante_id),
+        "visitante_public_id": str(visitante_id),
         "valido_de": de.isoformat(),
         "valido_ate": ate.isoformat(),
     }
@@ -25,12 +27,12 @@ async def test_janela_acima_de_24h_retorna_422_e_24h_exatas_cria(client, login_c
     de = datetime.now(timezone.utc)
 
     acima = await client.post(
-        f"/api/v1/visitantes/{visitante['id']}/qrcode",
-        json=_corpo(visitante["id"], de, de + timedelta(hours=24, minutes=1)),
+        f"/api/v1/visitantes/{visitante['public_id']}/qrcode",
+        json=_corpo(visitante["public_id"], de, de + timedelta(hours=24, minutes=1)),
     )
     exatas = await client.post(
-        f"/api/v1/visitantes/{visitante['id']}/qrcode",
-        json=_corpo(visitante["id"], de, de + timedelta(hours=24)),
+        f"/api/v1/visitantes/{visitante['public_id']}/qrcode",
+        json=_corpo(visitante["public_id"], de, de + timedelta(hours=24)),
     )
 
     assert acima.status_code == 422
@@ -48,8 +50,8 @@ async def test_segunda_validacao_nao_libera_de_novo(client, db, login_como):
     agora = datetime.now(timezone.utc)
     qr = (
         await client.post(
-            f"/api/v1/visitantes/{visitante['id']}/qrcode",
-            json=_corpo(visitante["id"], agora, agora + timedelta(hours=2)),
+            f"/api/v1/visitantes/{visitante['public_id']}/qrcode",
+            json=_corpo(visitante["public_id"], agora, agora + timedelta(hours=2)),
         )
     ).json()
     await login_como("porteiro", condominio=condominio)
@@ -72,15 +74,17 @@ async def test_qr_expirado_nao_e_marcado_como_usado(client, db, login_como):
     agora = datetime.now(timezone.utc)
     qr = (
         await client.post(
-            f"/api/v1/visitantes/{visitante['id']}/qrcode",
-            json=_corpo(visitante["id"], agora - timedelta(hours=2), agora - timedelta(hours=1)),
+            f"/api/v1/visitantes/{visitante['public_id']}/qrcode",
+            json=_corpo(visitante["public_id"], agora - timedelta(hours=2), agora - timedelta(hours=1)),
         )
     ).json()
     await login_como("porteiro", condominio=condominio)
 
     resposta = await client.post("/api/v1/visitantes/validar-qr", json={"codigo": qr["token_acesso"]})
 
-    acesso = await db.get(AcessoQR, uuid.UUID(qr["id"]))
+    acesso = (
+        await db.execute(select(AcessoQR).where(AcessoQR.public_id == uuid.UUID(qr["public_id"])))
+    ).scalar_one()
     assert resposta.json()["valido"] is False
     assert resposta.json()["motivo"] == "QR Code expirado"
     assert acesso.usado is False

@@ -38,13 +38,15 @@ class QRCodeService:
         db: AsyncSession,
         dados: AcessoQRCreate,
         morador_id: uuid.UUID,
+        visitante_id: uuid.UUID,
+        unidade_destino_id: uuid.UUID | None,
     ) -> tuple[AcessoQR, str]:
         token_acesso = uuid.uuid4()
         imagem_base64 = QRCodeService.gerar_imagem_qr(str(token_acesso))
 
         acesso = AcessoQR(
-            visitante_id=dados.visitante_id,
-            unidade_destino_id=dados.unidade_destino_id,
+            visitante_id=visitante_id,
+            unidade_destino_id=unidade_destino_id,
             morador_autorizador_id=morador_id,
             token_acesso=token_acesso,
             codigo_qr=None,
@@ -107,9 +109,10 @@ class QRCodeService:
         return {
             "valido": True,
             "visitante_id": acesso.visitante_id,
-            "unidade_destino_id": acesso.unidade_destino_id,
+            "visitante_public_id": visitante.public_id if visitante else None,
+            "unidade_destino_public_id": unidade.public_id if unidade else None,
             "visitante": {
-                "id": visitante.id,
+                "public_id": visitante.public_id,
                 "nome": visitante.nome,
                 "cpf": visitante.cpf,
             }

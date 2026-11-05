@@ -13,8 +13,8 @@ from tests.integration.conftest import fazer_login
 def _qr(visitante_id, unidade_id) -> dict:
     agora = datetime.now(timezone.utc)
     return {
-        "visitante_id": str(visitante_id),
-        "unidade_destino_id": str(unidade_id),
+        "visitante_public_id": str(visitante_id),
+        "unidade_destino_public_id": str(unidade_id),
         "valido_de": agora.isoformat(),
         "valido_ate": (agora + timedelta(hours=2)).isoformat(),
     }
@@ -26,7 +26,7 @@ async def _emitir_qr(client, db, login_como):
     await login_como("gestor", condominio=meu)
     visitante = (await client.post("/api/v1/visitantes", json={"nome": "Visita do A", "cpf": "52998224725"})).json()
     qr = (
-        await client.post(f"/api/v1/visitantes/{visitante['id']}/qrcode", json=_qr(visitante["id"], unidade.id))
+        await client.post(f"/api/v1/visitantes/{visitante['public_id']}/qrcode", json=_qr(visitante["public_id"], unidade.public_id))
     ).json()
     return meu, qr
 
@@ -45,7 +45,9 @@ async def test_token_de_outro_condominio_equivale_a_token_desconhecido(client, d
     assert alheio.json()["valido"] is False
     assert "Visita do A" not in alheio.text
 
-    acesso = await db.get(AcessoQR, uuid.UUID(qr["id"]))
+    acesso = (
+        await db.execute(select(AcessoQR).where(AcessoQR.public_id == uuid.UUID(qr["public_id"])))
+    ).scalar_one()
     logs = (
         await db.execute(select(LogAcesso).where(LogAcesso.condominio_id == outro.id))
     ).scalars().all()
@@ -71,7 +73,9 @@ async def test_porteiro_sem_condominio_nao_valida_nem_consome(client, db, login_
 
     resposta = await client.post("/api/v1/visitantes/validar-qr", json={"codigo": qr["token_acesso"]})
 
-    acesso = await db.get(AcessoQR, uuid.UUID(qr["id"]))
+    acesso = (
+        await db.execute(select(AcessoQR).where(AcessoQR.public_id == uuid.UUID(qr["public_id"])))
+    ).scalar_one()
     assert resposta.status_code == 403
     assert resposta.json()["detail"] == "Usuário sem condomínio vinculado"
     assert acesso.usado is False

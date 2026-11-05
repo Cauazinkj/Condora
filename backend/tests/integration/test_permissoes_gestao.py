@@ -83,10 +83,10 @@ async def test_gera_qr_para_unidade_do_condominio(client, db, login_como, tipo):
     agora = datetime.now(timezone.utc)
 
     resposta = await client.post(
-        f"/api/v1/visitantes/{visitante['id']}/qrcode",
+        f"/api/v1/visitantes/{visitante['public_id']}/qrcode",
         json={
-            "visitante_id": visitante["id"],
-            "unidade_destino_id": str(unidade.id),
+            "visitante_public_id": visitante["public_id"],
+            "unidade_destino_public_id": str(unidade.public_id),
             "valido_de": agora.isoformat(),
             "valido_ate": (agora + timedelta(hours=2)).isoformat(),
         },

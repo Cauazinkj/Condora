@@ -10,6 +10,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import get_current_user, get_in_tenant_or_404, require_autoriza_visita, require_porteiro
+from app.core.identidade import por_public_id
 from app.db.database import get_db
 from app.models.models import AcessoQR, Bloco, LogAcesso, Morador, Unidade, Visitante
 from app.schemas.schemas import (
@@ -74,9 +75,9 @@ async def listar_visitantes(
     return resultado.scalars().all()
 
 
-@router.post("/{visitante_id}/qrcode", response_model=AcessoQRResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/{public_id}/qrcode", response_model=AcessoQRResponse, status_code=status.HTTP_201_CREATED)
 async def gerar_qrcode(
-    visitante_id: uuid.UUID,
+    public_id: uuid.UUID,
     dados: AcessoQRCreate,
     db: AsyncSession = Depends(get_db),
     morador: Morador = Depends(require_autoriza_visita),
@@ -87,8 +88,7 @@ async def gerar_qrcode(
             detail="Validade do QR não pode passar de 24 horas",
         )
 
-    resultado = await db.execute(select(Visitante).where(Visitante.id == visitante_id))
-    visitante = resultado.scalar_one_or_none()
+    visitante = await por_public_id(db, Visitante, public_id)
     get_in_tenant_or_404(
         morador,
         visitante,
@@ -96,9 +96,9 @@ async def gerar_qrcode(
         "Visitante não encontrado",
     )
 
-    unidade_destino_id = dados.unidade_destino_id
-    if unidade_destino_id is not None:
-        unidade = await db.get(Unidade, unidade_destino_id)
+    unidade_destino_id = None
+    if dados.unidade_destino_public_id is not None:
+        unidade = await por_public_id(db, Unidade, dados.unidade_destino_public_id)
         bloco = await db.get(Bloco, unidade.bloco_id) if unidade else None
         get_in_tenant_or_404(
             morador,
@@ -106,12 +106,14 @@ async def gerar_qrcode(
             bloco.condominio_id if bloco else None,
             "Unidade não encontrada",
         )
+        unidade_destino_id = unidade.id
 
-    dados_com_unidade = dados.model_copy(update={"unidade_destino_id": unidade_destino_id})
-    acesso, imagem = await QRCodeService.criar_acesso_qr(db, dados_com_unidade, morador.id)
+    acesso, imagem = await QRCodeService.criar_acesso_qr(
+        db, dados, morador.id, visitante.id, unidade_destino_id
+    )
 
     return AcessoQRResponse(
-        id=acesso.id,
+        public_id=acesso.public_id,
         token_acesso=acesso.token_acesso,
         imagem_qr_base64=imagem,
         valido_de=acesso.valido_de,
@@ -162,6 +164,6 @@ async def validar_qrcode(
         motivo=resultado.get("motivo"),
         visitante=ValidarQRVisitanteBrief(**visitante_data) if visitante_data else None,
         unidade=ValidarQRUnidadeBrief(**unidade_data) if unidade_data else None,
-        visitante_id=resultado.get("visitante_id"),
-        unidade_destino_id=resultado.get("unidade_destino_id"),
+        visitante_public_id=resultado.get("visitante_public_id"),
+        unidade_destino_public_id=resultado.get("unidade_destino_public_id"),
     )

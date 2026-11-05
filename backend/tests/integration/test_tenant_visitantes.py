@@ -14,8 +14,8 @@ GESTAO = ["gestor", "sindico"]
 def _qr(visitante_id, unidade_id) -> dict:
     agora = datetime.now(timezone.utc)
     return {
-        "visitante_id": str(visitante_id),
-        "unidade_destino_id": str(unidade_id),
+        "visitante_public_id": str(visitante_id),
+        "unidade_destino_public_id": str(unidade_id),
         "valido_de": agora.isoformat(),
         "valido_ate": (agora + timedelta(hours=2)).isoformat(),
     }
@@ -37,8 +37,8 @@ async def test_visitante_de_outro_condominio_tem_o_mesmo_corpo_de_id_inexistente
     alheio = await _visitante(db, (await criar_condominio(db)).id)
     await login_como(tipo, condominio=meu)
 
-    outro = await client.post(f"/api/v1/visitantes/{alheio.id}/qrcode", json=_qr(alheio.id, unidade.id))
-    ausente = await client.post(f"/api/v1/visitantes/{uuid.uuid4()}/qrcode", json=_qr(uuid.uuid4(), unidade.id))
+    outro = await client.post(f"/api/v1/visitantes/{alheio.public_id}/qrcode", json=_qr(alheio.public_id, unidade.public_id))
+    ausente = await client.post(f"/api/v1/visitantes/{uuid.uuid4()}/qrcode", json=_qr(uuid.uuid4(), unidade.public_id))
 
     assert outro.status_code == 404
     assert outro.json() == ausente.json()
@@ -54,10 +54,10 @@ async def test_unidade_de_outro_condominio_tem_o_mesmo_corpo_de_unidade_inexiste
     visitante = (await client.post("/api/v1/visitantes", json={"nome": "Visita", "cpf": "52998224725"})).json()
 
     alheia = await client.post(
-        f"/api/v1/visitantes/{visitante['id']}/qrcode", json=_qr(visitante["id"], unidade_alheia.id)
+        f"/api/v1/visitantes/{visitante['public_id']}/qrcode", json=_qr(visitante["public_id"], unidade_alheia.public_id)
     )
     inexistente = await client.post(
-        f"/api/v1/visitantes/{visitante['id']}/qrcode", json=_qr(visitante["id"], uuid.uuid4())
+        f"/api/v1/visitantes/{visitante['public_id']}/qrcode", json=_qr(visitante["public_id"], uuid.uuid4())
     )
 
     assert alheia.status_code == 404

@@ -4,6 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from sqlalchemy import select
+
 from app.models.models import AcessoQR
 from tests.factories import criar_condominio, criar_unidade
 
@@ -11,12 +13,12 @@ from tests.factories import criar_condominio, criar_unidade
 def _qr(visitante_id, unidade_id=None) -> dict:
     agora = datetime.now(timezone.utc)
     corpo = {
-        "visitante_id": str(visitante_id),
+        "visitante_public_id": str(visitante_id),
         "valido_de": agora.isoformat(),
         "valido_ate": (agora + timedelta(hours=2)).isoformat(),
     }
     if unidade_id is not None:
-        corpo["unidade_destino_id"] = str(unidade_id)
+        corpo["unidade_destino_public_id"] = str(unidade_id)
     return corpo
 
 
@@ -32,10 +34,12 @@ async def test_qr_sem_unidade_grava_nulo(client, db, login_como, tipo):
     await login_como(tipo)
     visitante = await _visitante(client)
 
-    resposta = await client.post(f"/api/v1/visitantes/{visitante['id']}/qrcode", json=_qr(visitante["id"]))
+    resposta = await client.post(f"/api/v1/visitantes/{visitante['public_id']}/qrcode", json=_qr(visitante["public_id"]))
 
     assert resposta.status_code == 201, resposta.text
-    acesso = await db.get(AcessoQR, uuid.UUID(resposta.json()["id"]))
+    acesso = (
+        await db.execute(select(AcessoQR).where(AcessoQR.public_id == uuid.UUID(resposta.json()["public_id"])))
+    ).scalar_one()
     assert acesso.unidade_destino_id is None
 
 
@@ -47,10 +51,10 @@ async def test_unidade_de_outro_condominio_tem_o_mesmo_corpo_de_unidade_inexiste
     visitante = await _visitante(client)
 
     outro = await client.post(
-        f"/api/v1/visitantes/{visitante['id']}/qrcode", json=_qr(visitante["id"], alheia.id)
+        f"/api/v1/visitantes/{visitante['public_id']}/qrcode", json=_qr(visitante["public_id"], alheia.public_id)
     )
     ausente = await client.post(
-        f"/api/v1/visitantes/{visitante['id']}/qrcode", json=_qr(visitante["id"], uuid.uuid4())
+        f"/api/v1/visitantes/{visitante['public_id']}/qrcode", json=_qr(visitante["public_id"], uuid.uuid4())
     )
 
     assert outro.status_code == 404
@@ -62,6 +66,6 @@ async def test_porteiro_nao_gera_qr(client, login_como):
     await login_como("porteiro")
     visitante = await _visitante(client)
 
-    resposta = await client.post(f"/api/v1/visitantes/{visitante['id']}/qrcode", json=_qr(visitante["id"]))
+    resposta = await client.post(f"/api/v1/visitantes/{visitante['public_id']}/qrcode", json=_qr(visitante["public_id"]))
 
     assert resposta.status_code == 403
