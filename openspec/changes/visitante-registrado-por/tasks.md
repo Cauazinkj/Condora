@@ -8,7 +8,7 @@
 
 ## 2. Migration — `build(db): migration 004 adiciona registrado_por em visitantes`
 
-- [ ] 2.1 Criar `004`, FK nula para `moradores` com `ON DELETE SET NULL` e índice; a cadeia do Alembic inclui `004`. Sem seeder
+- [x] 2.1 Criar `004`, FK nula para `moradores` com `ON DELETE SET NULL` e índice; a cadeia do Alembic inclui `004`. Sem seeder
 
 ## 3. Listagem — `feat(visitantes): morador lista só quem cadastrou ou autorizou`
 

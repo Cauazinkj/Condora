@@ -30,5 +30,5 @@ def test_cadeia_tem_um_unico_head():
 def test_cadeia_e_linear_da_base_ao_head():
     script = _script_directory()
     revisoes = list(script.walk_revisions(base="base", head="heads"))
-    assert [r.revision for r in reversed(revisoes)][:4] == ["000", "001", "002", "003"]
+    assert [r.revision for r in reversed(revisoes)][:5] == ["000", "001", "002", "003", "004"]
     assert all(not r.is_merge_point for r in revisoes)
