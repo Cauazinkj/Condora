@@ -24,7 +24,7 @@
 
 ## 6. Documentação — `docs(ux): portaria valida QR pela câmera`
 
-- [ ] 6.1 `docs/ux/USER_FLOWS.md` descreve câmera e fallback. O README deixa de listar câmera QR como fase 2
+- [x] 6.1 `docs/ux/USER_FLOWS.md` descreve câmera e fallback. O README deixa de listar câmera QR como fase 2
 
 ## Workflow follow-up
 

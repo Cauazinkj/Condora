@@ -213,11 +213,11 @@ pytest tests/ -v
 - [ ] Congelar MVP oficial
 
 ### Fase 1 — MVP (candidato)
-- Auth, RBAC, tenant isolation, moradores, visitantes/QR, portaria, logs
+- Auth, RBAC, tenant isolation, moradores, visitantes/QR, portaria com câmera, logs
 - Hardening de IDs/PII conforme `docs/product/SECURITY.md`
 
 ### Fase 2
-- Veículos/TAG RFID, fotos, push, app mobile, câmera QR
+- Veículos/TAG RFID, fotos, push, app mobile
 
 ### Fase 3
 - Financeiro, reservas, hardware, facial, SaaS multi-tenant completo
