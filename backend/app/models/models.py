@@ -121,7 +121,9 @@ class AcessoQR(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     visitante_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("visitantes.id"), nullable=False)
-    unidade_destino_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("unidades.id"), nullable=False)
+    unidade_destino_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("unidades.id"), nullable=True
+    )
     morador_autorizador_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("moradores.id"), nullable=False)
     token_acesso: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), unique=True, index=True, nullable=True

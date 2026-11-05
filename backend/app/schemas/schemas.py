@@ -160,7 +160,7 @@ class VeiculoResponse(VeiculoBase):
 
 class AcessoQRCreate(BaseModel):
     visitante_id: uuid.UUID
-    unidade_destino_id: uuid.UUID
+    unidade_destino_id: Optional[uuid.UUID] = None
     valido_de: datetime
     valido_ate: datetime
     observacao: Optional[str] = None

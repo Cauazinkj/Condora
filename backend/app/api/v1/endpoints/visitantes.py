@@ -90,15 +90,8 @@ async def gerar_qrcode(
     )
 
     unidade_destino_id = dados.unidade_destino_id
-    if morador.tipo == "morador":
-        if morador.unidade_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Usuário sem unidade vinculada não pode autorizar visitas",
-            )
-        unidade_destino_id = morador.unidade_id
-    else:
-        unidade = await db.get(Unidade, dados.unidade_destino_id)
+    if unidade_destino_id is not None:
+        unidade = await db.get(Unidade, unidade_destino_id)
         bloco = await db.get(Bloco, unidade.bloco_id) if unidade else None
         get_in_tenant_or_404(
             morador,
@@ -106,7 +99,6 @@ async def gerar_qrcode(
             bloco.condominio_id if bloco else None,
             "Unidade não encontrada",
         )
-        unidade_destino_id = unidade.id
 
     dados_com_unidade = dados.model_copy(update={"unidade_destino_id": unidade_destino_id})
     acesso, imagem = await QRCodeService.criar_acesso_qr(db, dados_com_unidade, morador.id)

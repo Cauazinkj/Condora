@@ -20,8 +20,8 @@
 
 ## 5. Unidade e admin — `feat(visitantes): unidade de destino opcional e admin gera QR`
 
-- [ ] 5.1 Omitir unidade grava `NULL`, inclusive para morador e para gestor sem unidade. Unidade de outro condomínio continua 404. Admin gera QR
-- [ ] 5.2 Testes desses casos
+- [x] 5.1 Omitir unidade grava `NULL`, inclusive para morador e para gestor sem unidade. Unidade de outro condomínio continua 404. Admin gera QR
+- [x] 5.2 Testes desses casos
 
 ## 6. Janela de 24h — `feat(visitantes): limita validade do QR a 24h`
 
