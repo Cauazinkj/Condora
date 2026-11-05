@@ -10,7 +10,7 @@ export const HOME_BY_TIPO: Record<UserTipo, string> = {
 
 const GESTAO_ROUTES = [
   "/painel",
-  "/residents",
+  "/moradores",
   "/visitors",
   "/vehicles",
   "/access-control",

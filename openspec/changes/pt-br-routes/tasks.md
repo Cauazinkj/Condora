@@ -12,7 +12,7 @@
 
 ## 3. Moradores — `refactor(frontend): /residents vira /moradores`
 
-- [ ] 3.1 Mover a página e o item do menu. Testes usam `/moradores`
+- [x] 3.1 Mover a página e o item do menu. Testes usam `/moradores`
 
 ## 4. Visitantes — `refactor(frontend): /visitors vira /visitantes`
 
