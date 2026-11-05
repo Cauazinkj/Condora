@@ -24,7 +24,7 @@
 
 ## 6. Redirects — `feat(frontend): rotas antigas redirecionam para o pt-BR`
 
-- [ ] 6.1 `next.config.js` redireciona as cinco URLs antigas. Teste lê a mesma lista
+- [x] 6.1 `next.config.js` redireciona as cinco URLs antigas. Teste lê a mesma lista
 
 ## 7. Documentação — `docs(ux): navegação pt-BR está no ar`
 
