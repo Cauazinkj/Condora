@@ -52,12 +52,12 @@ async def test_lista_unidades_so_do_proprio_condominio(client, db, login_como, t
     await criar_unidade(db, condominio=outro)
     await login_como(tipo, condominio=condominio)
 
-    resposta = await client.get("/api/v1/unidades", params={"condominio_id": str(outro.id)})
+    resposta = await client.get("/api/v1/unidades", params={"condominio_public_id": str(outro.public_id)})
 
     assert resposta.status_code == 200
     unidades = resposta.json()
-    assert {u["condominio_id"] for u in unidades} == {str(condominio.id)}
-    assert str(unidade.id) in {u["id"] for u in unidades}
+    assert {u["condominio_public_id"] for u in unidades} == {str(condominio.public_id)}
+    assert str(unidade.public_id) in {u["public_id"] for u in unidades}
 
 
 @pytest.mark.asyncio

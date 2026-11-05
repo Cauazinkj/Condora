@@ -12,7 +12,7 @@ async def test_gestor_nao_descobre_se_o_id_de_admin_existe(client, db, login_com
     morador = await criar_usuario(db, "morador", condominio=condominio)
     await login_como("gestor", condominio=condominio)
 
-    blocos_existe = await client.get(f"/api/v1/condominios/{condominio.id}/blocos")
+    blocos_existe = await client.get(f"/api/v1/condominios/{condominio.public_id}/blocos")
     blocos_ausente = await client.get(f"/api/v1/condominios/{uuid.uuid4()}/blocos")
     tipo_existe = await client.patch(
         f"/api/v1/admin/moradores/{morador.public_id}/tipo", json={"tipo": "porteiro"}

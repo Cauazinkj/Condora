@@ -20,7 +20,7 @@ async def test_acessos_recentes_do_proprio_condominio_em_ordem_decrescente(clien
     resposta = await client.get("/api/v1/portaria/acessos-recentes")
 
     assert resposta.status_code == 200
-    assert [log["id"] for log in resposta.json()] == [str(recente.id), str(meio.id), str(antigo.id)]
+    assert [log["public_id"] for log in resposta.json()] == [str(recente.public_id), str(meio.public_id), str(antigo.public_id)]
 
 
 @pytest.mark.asyncio

@@ -75,7 +75,7 @@ async def acessos_recentes(
 
     return [
         PortariaAcessoRecente(
-            id=log.id,
+            public_id=log.public_id,
             data_hora=log.data_hora,
             status=log.status,
             observacao=log.observacao,

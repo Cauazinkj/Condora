@@ -216,7 +216,7 @@ class PortariaResumoResponse(BaseModel):
 
 
 class PortariaAcessoRecente(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     data_hora: datetime
     status: str
     observacao: Optional[str] = None
@@ -240,7 +240,7 @@ class CondominioCreate(CondominioBase):
 
 
 class CondominioResponse(CondominioBase):
-    id: uuid.UUID
+    public_id: uuid.UUID
     ativo: bool
     created_at: datetime
 
@@ -253,12 +253,10 @@ class BlocoCreate(BaseModel):
 
 
 class BlocoResponse(BaseModel):
-    id: uuid.UUID
-    condominio_id: uuid.UUID
+    public_id: uuid.UUID
+    condominio_public_id: uuid.UUID
     nome: str
     total_andares: int
-
-    model_config = {"from_attributes": True}
 
 
 class UnidadeCreate(BaseModel):
@@ -268,22 +266,18 @@ class UnidadeCreate(BaseModel):
 
 
 class UnidadeResponse(BaseModel):
-    id: uuid.UUID
-    bloco_id: uuid.UUID
+    public_id: uuid.UUID
+    bloco_public_id: uuid.UUID
     numero: str
     tipo: str
     andar: int
-
-    model_config = {"from_attributes": True}
 
 
 class UnidadeBrief(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     numero: str
     andar: int
     tipo: str
-
-    model_config = {"from_attributes": True}
 
 
 class BlocoWithUnidadesResponse(BlocoResponse):
@@ -291,13 +285,13 @@ class BlocoWithUnidadesResponse(BlocoResponse):
 
 
 class UnidadeListItem(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     numero: str
     andar: int
     tipo: str
-    bloco_id: uuid.UUID
+    bloco_public_id: uuid.UUID
     bloco_nome: str
-    condominio_id: uuid.UUID
+    condominio_public_id: uuid.UUID
     condominio_nome: str
 
 

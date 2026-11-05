@@ -22,8 +22,8 @@
 
 ## 5. Condomínios e portaria — `feat(condominios): rotas e respostas usam public_id`
 
-- [ ] 5.1 Condomínio, bloco, unidade e acesso recente usam `public_id`
-- [ ] 5.2 Testes desses contratos
+- [x] 5.1 Condomínio, bloco, unidade e acesso recente usam `public_id`
+- [x] 5.2 Testes desses contratos
 
 ## 6. Contrato — `test(backend): respostas não contêm PK interna`
 

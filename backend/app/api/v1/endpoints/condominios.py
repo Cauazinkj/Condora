@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.core.deps import require_admin, require_gestao
+from app.core.identidade import por_public_id
 from app.core.roles import TIPOS_GESTAO
 from app.db.database import get_db
 from app.models.models import Bloco, Condominio, Morador, Unidade
@@ -28,8 +29,8 @@ from app.schemas.schemas import (
 router = APIRouter(tags=["Condomínios"])
 
 
-async def _get_bloco_or_404(bloco_id: uuid.UUID, db: AsyncSession) -> Bloco:
-    bloco = await db.get(Bloco, bloco_id)
+async def _get_bloco_or_404(public_id: uuid.UUID, db: AsyncSession) -> Bloco:
+    bloco = await por_public_id(db, Bloco, public_id)
     if not bloco:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Bloco não encontrado")
     return bloco
@@ -113,22 +114,37 @@ async def onboard_condominio(
     await db.refresh(bloco)
     await db.refresh(unidade)
 
-    return CondominioOnboardResponse(condominio=condominio, bloco=bloco, unidade=unidade)
+    return CondominioOnboardResponse(
+        condominio=condominio,
+        bloco=BlocoResponse(
+            public_id=bloco.public_id,
+            condominio_public_id=condominio.public_id,
+            nome=bloco.nome,
+            total_andares=bloco.total_andares,
+        ),
+        unidade=UnidadeResponse(
+            public_id=unidade.public_id,
+            bloco_public_id=bloco.public_id,
+            numero=unidade.numero,
+            tipo=unidade.tipo,
+            andar=unidade.andar,
+        ),
+    )
 
 
-@router.get("/condominios/{condominio_id}/blocos", response_model=list[BlocoWithUnidadesResponse])
+@router.get("/condominios/{public_id}/blocos", response_model=list[BlocoWithUnidadesResponse])
 async def listar_blocos(
-    condominio_id: uuid.UUID,
+    public_id: uuid.UUID,
     db: AsyncSession = Depends(get_db),
     _admin: Morador = Depends(require_admin),
 ):
-    condominio = await db.get(Condominio, condominio_id)
+    condominio = await por_public_id(db, Condominio, public_id)
     if not condominio:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Condomínio não encontrado")
 
     result = await db.execute(
         select(Bloco)
-        .where(Bloco.condominio_id == condominio_id)
+        .where(Bloco.condominio_id == condominio.id)
         .options(selectinload(Bloco.unidades))
         .order_by(Bloco.nome)
     )
@@ -136,12 +152,12 @@ async def listar_blocos(
 
     return [
         BlocoWithUnidadesResponse(
-            id=b.id,
-            condominio_id=b.condominio_id,
+            public_id=b.public_id,
+            condominio_public_id=condominio.public_id,
             nome=b.nome,
             total_andares=b.total_andares,
             unidades=[
-                UnidadeBrief(id=u.id, numero=u.numero, andar=u.andar, tipo=u.tipo) for u in b.unidades
+                UnidadeBrief(public_id=u.public_id, numero=u.numero, andar=u.andar, tipo=u.tipo) for u in b.unidades
             ],
         )
         for b in blocos
@@ -149,54 +165,66 @@ async def listar_blocos(
 
 
 @router.post(
-    "/condominios/{condominio_id}/blocos",
+    "/condominios/{public_id}/blocos",
     response_model=BlocoResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def criar_bloco(
-    condominio_id: uuid.UUID,
+    public_id: uuid.UUID,
     dados: BlocoCreate,
     db: AsyncSession = Depends(get_db),
     _admin: Morador = Depends(require_admin),
 ):
-    condominio = await db.get(Condominio, condominio_id)
+    condominio = await por_public_id(db, Condominio, public_id)
     if not condominio:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Condomínio não encontrado")
 
-    bloco = Bloco(condominio_id=condominio_id, **dados.model_dump())
+    bloco = Bloco(condominio_id=condominio.id, **dados.model_dump())
     db.add(bloco)
     await db.flush()
     await db.refresh(bloco)
-    return bloco
+    return BlocoResponse(
+        public_id=bloco.public_id,
+        condominio_public_id=condominio.public_id,
+        nome=bloco.nome,
+        total_andares=bloco.total_andares,
+    )
 
 
 @router.post(
-    "/blocos/{bloco_id}/unidades",
+    "/blocos/{public_id}/unidades",
     response_model=UnidadeResponse,
     status_code=status.HTTP_201_CREATED,
 )
 async def criar_unidade(
-    bloco_id: uuid.UUID,
+    public_id: uuid.UUID,
     dados: UnidadeCreate,
     db: AsyncSession = Depends(get_db),
     _admin: Morador = Depends(require_admin),
 ):
-    await _get_bloco_or_404(bloco_id, db)
-    await _assert_unidade_unica(bloco_id, dados.numero, db)
+    bloco = await _get_bloco_or_404(public_id, db)
+    await _assert_unidade_unica(bloco.id, dados.numero, db)
 
-    unidade = Unidade(bloco_id=bloco_id, **dados.model_dump())
+    unidade = Unidade(bloco_id=bloco.id, **dados.model_dump())
     db.add(unidade)
     await db.flush()
     await db.refresh(unidade)
-    return unidade
+    return UnidadeResponse(
+        public_id=unidade.public_id,
+        bloco_public_id=bloco.public_id,
+        numero=unidade.numero,
+        tipo=unidade.tipo,
+        andar=unidade.andar,
+    )
 
 
 @router.get("/unidades", response_model=list[UnidadeListItem])
 async def listar_unidades(
-    condominio_id: Optional[uuid.UUID] = Query(None),
+    condominio_public_id: Optional[uuid.UUID] = Query(None),
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(require_gestao),
 ):
+    condominio_id = None
     if usuario.tipo in TIPOS_GESTAO:
         if usuario.condominio_id is None:
             raise HTTPException(
@@ -204,6 +232,11 @@ async def listar_unidades(
                 detail="Usuário sem condomínio vinculado",
             )
         condominio_id = usuario.condominio_id
+    elif condominio_public_id is not None:
+        condominio = await por_public_id(db, Condominio, condominio_public_id)
+        if condominio is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Condomínio não encontrado")
+        condominio_id = condominio.id
 
     stmt = (
         select(Unidade, Bloco, Condominio)
@@ -217,13 +250,13 @@ async def listar_unidades(
     result = await db.execute(stmt)
     return [
         UnidadeListItem(
-            id=u.id,
+            public_id=u.public_id,
             numero=u.numero,
             andar=u.andar,
             tipo=u.tipo,
-            bloco_id=b.id,
+            bloco_public_id=b.public_id,
             bloco_nome=b.nome,
-            condominio_id=c.id,
+            condominio_public_id=c.public_id,
             condominio_nome=c.nome,
         )
         for u, b, c in result.all()
