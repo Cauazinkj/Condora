@@ -44,7 +44,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim (`005`) | ✅ |
 | C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim (`006`) | ✅ |
 | C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ✅ |
-| C8 | `admin-audit-log` | D-16 | admin | sim | ⬜ |
+| C8 | `admin-audit-log` | D-16 | admin | sim (`007`) | ✅ |
 | C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ⬜ |
 | C10 | `portaria-camera-qr` | D-04 | porteiro | não | ⬜ |
 | C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | talvez | ⬜ |
@@ -185,15 +185,18 @@ Commits (detalhe em `openspec/changes/archive/2026-11-05-cpf-masking/tasks.md`):
 
 ## C8 — `admin-audit-log`
 
-**Objetivo:** ações do `admin` (bypass de tenant) ficam registradas.
+**Objetivo:** ações do `admin` sobre dado de condomínio ficam registradas, sem PII.
 
-Commits:
+Sem seeder. Não há endpoint para ler o log.
+
+Commits (detalhe em `openspec/changes/archive/2026-11-05-admin-audit-log/tasks.md`):
 1. `docs(openspec): propõe change admin-audit-log`
-2. `build(db): migration cria tabela audit_logs`
-3. `feat(backend): model AuditLog e serviço de registro`
-4. `feat(admin): registra ações de admin em endpoints com bypass de tenant`
+2. `build(db): migration 007 cria audit_logs`
+3. `feat(backend): registra ação de admin sem PII`
+4. `feat(admin): ações de bypass geram audit log`
 5. `test(admin): ação de admin gera audit log sem PII`
-6. `docs: archive da change`
+6. `docs(rbac): registra audit log do admin`
+7. `docs(openspec): arquiva change admin-audit-log`
 
 ## C9 — `pt-br-routes`
 
