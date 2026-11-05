@@ -46,7 +46,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ✅ |
 | C8 | `admin-audit-log` | D-16 | admin | sim (`007`) | ✅ |
 | C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ✅ |
-| C10 | `portaria-camera-qr` | D-04 | porteiro | não | ⬜ |
+| C10 | `portaria-camera-qr` | D-04 | porteiro | não | ✅ |
 | C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | talvez | ⬜ |
 | C12 | `logs-retention` | D-23 | — | talvez | ⬜ |
 | C13 | `mvp-readiness` | SCOPE §7 | todos | não | ⬜ |
@@ -215,15 +215,16 @@ Commits (detalhe em `openspec/changes/archive/2026-11-05-pt-br-routes/tasks.md`)
 
 ## C10 — `portaria-camera-qr`
 
-**Objetivo:** porteiro valida QR pela câmera (fallback: colar token).
+**Objetivo:** porteiro valida QR pela câmera (fallback: colar token). A API não muda.
 
-Commits:
+Commits (detalhe em `openspec/changes/archive/2026-11-05-portaria-camera-qr/tasks.md`):
 1. `docs(openspec): propõe change portaria-camera-qr`
-2. `build(frontend): adiciona biblioteca de leitura de QR`
+2. `build(frontend): adiciona html5-qrcode`
 3. `feat(portaria): componente QrScanner com permissão de câmera`
 4. `feat(portaria): /portaria/validar usa scanner com fallback manual`
-5. `feat(portaria): feedback de resultado (válido, usado, expirado)`
-6. `docs: verificação manual e archive da change`
+5. `feat(portaria): feedback de válido, usado e expirado`
+6. `docs(ux): portaria valida QR pela câmera`
+7. `docs(openspec): arquiva change portaria-camera-qr`
 
 ## C11 — `veiculos-tag`
 
