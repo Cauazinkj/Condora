@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.deps import get_current_user, get_in_tenant_or_404, require_porteiro, require_residente
+from app.core.deps import get_current_user, get_in_tenant_or_404, require_autoriza_visita, require_porteiro
 from app.db.database import get_db
 from app.models.models import AcessoQR, Bloco, LogAcesso, Morador, Unidade, Visitante
 from app.schemas.schemas import (
@@ -78,7 +78,7 @@ async def gerar_qrcode(
     visitante_id: uuid.UUID,
     dados: AcessoQRCreate,
     db: AsyncSession = Depends(get_db),
-    morador: Morador = Depends(require_residente),
+    morador: Morador = Depends(require_autoriza_visita),
 ):
     resultado = await db.execute(select(Visitante).where(Visitante.id == visitante_id))
     visitante = resultado.scalar_one_or_none()

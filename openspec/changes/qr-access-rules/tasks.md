@@ -12,7 +12,7 @@
 
 ## 3. Rename — `refactor(visitantes): renomeia require_residente para require_autoriza_visita`
 
-- [ ] 3.1 Renomear a dependência e o uso, sem mudar quem pode gerar QR
+- [x] 3.1 Renomear a dependência e o uso, sem mudar quem pode gerar QR
 
 ## 4. CPF — `feat(visitantes): CPF obrigatório no cadastro`
 
