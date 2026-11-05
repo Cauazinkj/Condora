@@ -2,14 +2,14 @@ export type UserTipo = "admin" | "gestor" | "sindico" | "porteiro" | "morador";
 
 export const HOME_BY_TIPO: Record<UserTipo, string> = {
   admin: "/admin/condominios",
-  gestor: "/overview",
-  sindico: "/overview",
+  gestor: "/painel",
+  sindico: "/painel",
   porteiro: "/portaria",
   morador: "/minha-unidade",
 };
 
 const GESTAO_ROUTES = [
-  "/overview",
+  "/painel",
   "/residents",
   "/visitors",
   "/vehicles",

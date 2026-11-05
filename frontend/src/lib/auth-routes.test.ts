@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME_BY_TIPO, homeForTipo, isRouteAllowed } from "./auth-routes";
 
-const ROTAS_DE_GESTAO = ["/overview", "/residents", "/visitors", "/vehicles", "/access-control"];
+const ROTAS_DE_GESTAO = ["/painel", "/residents", "/visitors", "/vehicles", "/access-control"];
 
 describe("homeForTipo", () => {
   it.each(Object.entries(HOME_BY_TIPO))("leva %s para %s", (tipo, home) => {
@@ -13,14 +13,14 @@ describe("homeForTipo", () => {
   });
 
   it("gestor e sindico compartilham a home de gestão", () => {
-    expect(homeForTipo("gestor")).toBe("/overview");
+    expect(homeForTipo("gestor")).toBe("/painel");
     expect(homeForTipo("gestor")).toBe(homeForTipo("sindico"));
   });
 });
 
 describe("isRouteAllowed", () => {
   it("nega qualquer rota sem tipo", () => {
-    expect(isRouteAllowed("/overview", undefined)).toBe(false);
+    expect(isRouteAllowed("/painel", undefined)).toBe(false);
   });
 
   it.each(ROTAS_DE_GESTAO)("libera %s para gestor, sindico e admin", (rota) => {

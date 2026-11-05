@@ -15,7 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { clsx } from "clsx";
 
 const sindicoNavItems = [
-  { href: "/overview", label: "Overview", icon: BarChart2 },
+  { href: "/painel", label: "Painel", icon: BarChart2 },
   { href: "/residents", label: "Moradores", icon: Users },
   { href: "/visitors", label: "Visitantes", icon: UserCheck },
   { href: "/vehicles", label: "Veículos", icon: Car },

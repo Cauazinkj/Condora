@@ -8,7 +8,7 @@
 
 ## 2. Painel — `refactor(frontend): /overview vira /painel`
 
-- [ ] 2.1 Mover a página, home de gestor/síndico e o item do menu. Testes de `auth-routes` usam `/painel`
+- [x] 2.1 Mover a página, home de gestor/síndico e o item do menu. Testes de `auth-routes` usam `/painel`
 
 ## 3. Moradores — `refactor(frontend): /residents vira /moradores`
 
