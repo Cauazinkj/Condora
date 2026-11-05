@@ -12,8 +12,8 @@ const GESTAO_ROUTES = [
   "/painel",
   "/moradores",
   "/visitantes",
-  "/vehicles",
-  "/access-control",
+  "/veiculos",
+  "/acessos",
 ];
 
 export function isRouteAllowed(pathname: string, tipo: string | undefined): boolean {

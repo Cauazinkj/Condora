@@ -20,7 +20,7 @@
 
 ## 5. Veículos e acessos — `refactor(frontend): /vehicles vira /veiculos e /access-control vira /acessos`
 
-- [ ] 5.1 Mover as duas páginas e os itens do menu. Testes usam `/veiculos` e `/acessos`
+- [x] 5.1 Mover as duas páginas e os itens do menu. Testes usam `/veiculos` e `/acessos`
 
 ## 6. Redirects — `feat(frontend): rotas antigas redirecionam para o pt-BR`
 

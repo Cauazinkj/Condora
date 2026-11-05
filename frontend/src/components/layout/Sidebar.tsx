@@ -18,8 +18,8 @@ const sindicoNavItems = [
   { href: "/painel", label: "Painel", icon: BarChart2 },
   { href: "/moradores", label: "Moradores", icon: Users },
   { href: "/visitantes", label: "Visitantes", icon: UserCheck },
-  { href: "/vehicles", label: "Veículos", icon: Car },
-  { href: "/access-control", label: "Controle de acesso", icon: QrCode },
+  { href: "/veiculos", label: "Veículos", icon: Car },
+  { href: "/acessos", label: "Controle de acesso", icon: QrCode },
 ];
 
 const adminNavItems = [
