@@ -41,7 +41,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C2 | `backend-test-foundation` | Fase 1 #12 | — | não | ✅ |
 | C3 | `add-gestor-role` | D-03 | gestor, sindico, admin | não | ✅ |
 | C4 | `tenant-isolation-hardening` | D-11 | todos | não | ✅ |
-| C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim | ⬜ |
+| C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim (`005`) | ✅ |
 | C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim | ⬜ |
 | C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ⬜ |
 | C8 | `admin-audit-log` | D-16 | admin | sim | ⬜ |
@@ -136,17 +136,20 @@ A listagem "morador só vê quem cadastrou ou autorizou" ficou para a change `vi
 
 **Objetivo:** QR libera entrada geral; unidade opcional; uso único; TTL ≤ 24h; CPF do visitante obrigatório.
 
-Commits:
-1. `docs(openspec): propõe change qr-access-rules`
-2. `build(db): migration torna unidade_destino_id opcional e cpf do visitante obrigatório`
-3. `feat(visitantes): CPF obrigatório e validado no cadastro`
-4. `feat(visitantes): unidade de destino opcional na geração do QR`
-5. `feat(visitantes): limita validade do QR a 24h`
-6. `test(visitantes): uso único, expirado, acima de 24h, sem unidade`
-7. `feat(frontend): formulários de visitante/QR com CPF obrigatório e unidade opcional`
-8. `docs: BUSINESS_RULES e archive da change`
+Sem seeder: `condora_mvp` e `condora_mvp_test` tinham zero visitantes, então `cpf NOT NULL` não precisou de backfill.
 
-Achados da C3 a cobrir aqui: admin ainda não gera QR (spec `visitantes` permite); `require_residente` passou a incluir gestor e merece um nome que não sugira "morador".
+Commits (detalhe em `openspec/changes/archive/2026-11-05-qr-access-rules/tasks.md`):
+1. `docs(openspec): propõe change qr-access-rules`
+2. `build(db): migration 005 torna unidade do QR opcional e cpf do visitante obrigatório`
+3. `refactor(visitantes): renomeia require_residente para require_autoriza_visita`
+4. `feat(visitantes): CPF obrigatório no cadastro`
+5. `feat(visitantes): unidade de destino opcional e admin gera QR`
+6. `feat(visitantes): limita validade do QR a 24h`
+7. `feat(frontend): CPF obrigatório e unidade opcional no QR`
+8. `docs: regras de QR alinhadas ao código`
+9. `docs(openspec): arquiva change qr-access-rules`
+
+Antes da C5, a change `visitante-registrado-por` (migration `004`) fez o morador listar só quem cadastrou ou autorizou. Também sem seeder.
 
 ## C6 — `public-id-external-identifiers`
 
