@@ -16,7 +16,7 @@
 
 ## 4. CPF — `feat(visitantes): CPF obrigatório no cadastro`
 
-- [ ] 4.1 `VisitanteCreate` exige 11 dígitos (pontuação é removida). Teste: sem CPF e com tamanho errado → 422; com máscara → 201
+- [x] 4.1 `VisitanteCreate` exige 11 dígitos (pontuação é removida). Teste: sem CPF e com tamanho errado → 422; com máscara → 201
 
 ## 5. Unidade e admin — `feat(visitantes): unidade de destino opcional e admin gera QR`
 

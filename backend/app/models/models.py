@@ -105,7 +105,7 @@ class Visitante(Base):
         UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True, index=True
     )
     nome: Mapped[str] = mapped_column(String(200), nullable=False)
-    cpf: Mapped[str | None] = mapped_column(String(14))
+    cpf: Mapped[str] = mapped_column(String(14), nullable=False)
     telefone: Mapped[str | None] = mapped_column(String(20))
     foto_url: Mapped[str | None] = mapped_column(String(500))
     registrado_por_id: Mapped[uuid.UUID | None] = mapped_column(

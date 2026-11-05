@@ -105,8 +105,16 @@ class MoradorResponse(MoradorBase):
 
 class VisitanteBase(BaseModel):
     nome: str
-    cpf: Optional[str] = None
+    cpf: str
     telefone: Optional[str] = None
+
+    @field_validator("cpf")
+    @classmethod
+    def validar_cpf(cls, v: str) -> str:
+        cpf = re.sub(r"[^0-9]", "", v)
+        if len(cpf) != 11:
+            raise ValueError("CPF deve ter 11 dígitos")
+        return cpf
 
 
 class VisitanteCreate(VisitanteBase):
