@@ -12,7 +12,7 @@
 
 ## 3. Serviço — `feat(backend): registra ação de admin sem PII`
 
-- [ ] 3.1 Model `AuditLog` e `registrar_acao_admin`. Teste unitário: ator que não é admin não grava; admin grava ação e condomínio, sem CPF
+- [x] 3.1 Model `AuditLog` e `registrar_acao_admin`. Teste unitário: ator que não é admin não grava; admin grava ação e condomínio, sem CPF
 
 ## 4. Endpoints — `feat(admin): ações de bypass geram audit log`
 
