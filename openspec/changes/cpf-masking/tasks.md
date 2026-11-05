@@ -20,11 +20,11 @@
 
 ## 5. Contrato — `test(backend): nenhuma listagem retorna CPF completo`
 
-- [ ] 5.1 As duas listagens e a validação não contêm os 11 dígitos do CPF gravado
+- [x] 5.1 As duas listagens e a validação não contêm os 11 dígitos do CPF gravado
 
 ## 6. Documentação — `docs(rbac): registra máscara de CPF nas listagens`
 
-- [ ] 6.1 Nota em `docs/domain/RBAC.md`
+- [x] 6.1 Nota em `docs/domain/RBAC.md`
 
 ## Workflow follow-up
 
