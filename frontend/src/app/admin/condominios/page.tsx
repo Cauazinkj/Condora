@@ -39,15 +39,15 @@ function CondominioDetalhes({ condominio }: { condominio: Condominio }) {
   const [addingToBloco, setAddingToBloco] = useState<string | null>(null);
 
   const { data: blocos = [], isLoading } = useQuery({
-    queryKey: ["blocos", condominio.id],
-    queryFn: () => condominiosService.listBlocos(condominio.id),
+    queryKey: ["blocos", condominio.public_id],
+    queryFn: () => condominiosService.listBlocos(condominio.public_id),
   });
 
   const { mutate: criarUnidade, isPending } = useMutation({
     mutationFn: ({ blocoId, data }: { blocoId: string; data: UnidadeForm }) =>
       condominiosService.createUnidade(blocoId, data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["blocos", condominio.id] });
+      queryClient.invalidateQueries({ queryKey: ["blocos", condominio.public_id] });
       queryClient.invalidateQueries({ queryKey: ["unidades"] });
       toast.success("Unidade cadastrada!");
       setAddingToBloco(null);
@@ -79,12 +79,12 @@ function CondominioDetalhes({ condominio }: { condominio: Condominio }) {
       ) : (
         <div className="space-y-4">
           {blocos.map((bloco: BlocoWithUnidades) => (
-            <div key={bloco.id} className="bg-white rounded-lg border border-gray-200 p-4">
+            <div key={bloco.public_id} className="bg-white rounded-lg border border-gray-200 p-4">
               <div className="flex items-center justify-between mb-3">
                 <h4 className="font-medium text-gray-900">{bloco.nome}</h4>
                 <button
                   type="button"
-                  onClick={() => setAddingToBloco(addingToBloco === bloco.id ? null : bloco.id)}
+                  onClick={() => setAddingToBloco(addingToBloco === bloco.public_id ? null : bloco.public_id)}
                   className="text-xs text-indigo-600 hover:text-indigo-800 flex items-center gap-1"
                 >
                   <Plus className="w-3 h-3" />
@@ -98,7 +98,7 @@ function CondominioDetalhes({ condominio }: { condominio: Condominio }) {
                 <ul className="flex flex-wrap gap-2">
                   {bloco.unidades.map((u) => (
                     <li
-                      key={u.id}
+                      key={u.public_id}
                       className="text-xs bg-gray-100 text-gray-700 px-2 py-1 rounded-md flex items-center gap-1"
                     >
                       <Home className="w-3 h-3" />
@@ -108,9 +108,9 @@ function CondominioDetalhes({ condominio }: { condominio: Condominio }) {
                 </ul>
               )}
 
-              {addingToBloco === bloco.id && (
+              {addingToBloco === bloco.public_id && (
                 <form
-                  onSubmit={handleSubmit((d) => criarUnidade({ blocoId: bloco.id, data: d }))}
+                  onSubmit={handleSubmit((d) => criarUnidade({ blocoId: bloco.public_id, data: d }))}
                   className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-3 gap-3 items-end"
                 >
                   <div>
@@ -247,10 +247,10 @@ export default function AdminCondominiosPage() {
         ) : (
           <ul className="divide-y divide-gray-100">
             {condominios.map((c) => (
-              <li key={c.id}>
+              <li key={c.public_id}>
                 <button
                   type="button"
-                  onClick={() => setExpandedId(expandedId === c.id ? null : c.id)}
+                  onClick={() => setExpandedId(expandedId === c.public_id ? null : c.public_id)}
                   className="w-full text-left px-6 py-4 hover:bg-gray-50 transition-colors flex items-center justify-between"
                 >
                   <div>
@@ -260,10 +260,10 @@ export default function AdminCondominiosPage() {
                     </p>
                   </div>
                   <span className="text-xs text-gray-400">
-                    {expandedId === c.id ? "Recolher" : "Ver blocos"}
+                    {expandedId === c.public_id ? "Recolher" : "Ver blocos"}
                   </span>
                 </button>
-                {expandedId === c.id && <CondominioDetalhes condominio={c} />}
+                {expandedId === c.public_id && <CondominioDetalhes condominio={c} />}
               </li>
             ))}
           </ul>

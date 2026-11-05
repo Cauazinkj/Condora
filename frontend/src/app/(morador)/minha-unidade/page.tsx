@@ -67,7 +67,7 @@ export default function MinhaUnidadePage() {
         </Link>
       </div>
 
-      {!user?.unidade_id && (
+      {!user?.unidade_public_id && (
         <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
           Sua conta ainda não está vinculada a um apartamento. Peça ao síndico para associar sua
           unidade antes de autorizar visitas.

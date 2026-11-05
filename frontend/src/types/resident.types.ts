@@ -1,6 +1,6 @@
 export interface Resident {
-  id: string;
-  unidade_id?: string | null;
+  public_id: string;
+  unidade_public_id?: string | null;
   nome: string;
   cpf: string;
   email: string;
@@ -12,8 +12,8 @@ export interface Resident {
 }
 
 export interface ResidentCreate {
-  unidade_id?: string | null;
-  condominio_id?: string | null;
+  unidade_public_id?: string | null;
+  condominio_public_id?: string | null;
   nome: string;
   cpf: string;
   email: string;

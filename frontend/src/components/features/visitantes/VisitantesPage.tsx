@@ -52,7 +52,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
   const [validade, setValidade] = useState(defaultValidade);
   const [qrResult, setQrResult] = useState<QRAccessResponse | null>(null);
 
-  const precisaSelecionarUnidade = !user?.unidade_id;
+  const precisaSelecionarUnidade = !user?.unidade_public_id;
   const podeGerarQr = !!user && user.tipo !== "porteiro";
 
   const { data: visitantes = [], isLoading } = useQuery({
@@ -92,9 +92,9 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
 
   const { mutate: gerarQr, isPending: gerandoQr } = useMutation({
     mutationFn: (visitante: Visitor) =>
-      visitorsService.generateQRCode(visitante.id, {
-        visitante_id: visitante.id,
-        ...(unidadeDestinoId ? { unidade_destino_id: unidadeDestinoId } : {}),
+      visitorsService.generateQRCode(visitante.public_id, {
+        visitante_public_id: visitante.public_id,
+        ...(unidadeDestinoId ? { unidade_destino_public_id: unidadeDestinoId } : {}),
         valido_de: new Date(validade.valido_de).toISOString(),
         valido_ate: new Date(validade.valido_ate).toISOString(),
       }),
@@ -111,8 +111,8 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
     setQrVisitante(visitante);
     setQrResult(null);
     setValidade(defaultValidade());
-    if (!user?.unidade_id && unidades.length === 1) {
-      setUnidadeId(unidades[0].id);
+    if (!user?.unidade_public_id && unidades.length === 1) {
+      setUnidadeId(unidades[0].public_id);
     }
   };
 
@@ -198,7 +198,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {visitantes.map((v) => (
-                <tr key={v.id} className="hover:bg-gray-50 transition-colors">
+                <tr key={v.public_id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <UserCheck className="w-5 h-5 text-gray-300 shrink-0" />
@@ -323,7 +323,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
                       >
                         <option value="">— Sem unidade —</option>
                         {unidades.map((u) => (
-                          <option key={u.id} value={u.id}>
+                          <option key={u.public_id} value={u.public_id}>
                             {u.bloco_nome} · Apt {u.numero}
                           </option>
                         ))}

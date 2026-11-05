@@ -36,7 +36,7 @@ export default function PortariaAcessosPage() {
         ) : (
           <ul className="divide-y divide-gray-100">
             {acessos.map((a) => (
-              <li key={a.id} className="px-6 py-4 flex items-center gap-4">
+              <li key={a.public_id} className="px-6 py-4 flex items-center gap-4">
                 {a.status === "permitido" ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
                 ) : (

@@ -26,8 +26,8 @@ const moradorSchema = z
     email: z.string().email("E-mail inválido"),
     telefone: z.string().optional(),
     password: z.string().min(6, "Mínimo 6 caracteres"),
-    unidade_id: z.string().optional(),
-    condominio_id: z.string().optional(),
+    unidade_public_id: z.string().optional(),
+    condominio_public_id: z.string().optional(),
   })
   .superRefine((data, ctx) => {
     // validação de tipo feita no submit com tipoUsuario
@@ -52,9 +52,9 @@ function buildMoradorPayload(
   }
 
   if (vinculadoAoCondominio(tipo)) {
-    payload.condominio_id = data.condominio_id!.trim();
+    payload.condominio_public_id = data.condominio_public_id!.trim();
   } else {
-    payload.unidade_id = data.unidade_id!.trim();
+    payload.unidade_public_id = data.unidade_public_id!.trim();
   }
 
   return payload;
@@ -85,10 +85,10 @@ export default function MoradoresPage() {
 
   const condominioOptions = useMemo(() => {
     if (condominios.length > 0) {
-      return condominios.map((c) => ({ id: c.id, nome: c.nome }));
+      return condominios.map((c) => ({ id: c.public_id, nome: c.nome }));
     }
     const map = new Map<string, string>();
-    unidades.forEach((u) => map.set(u.condominio_id, u.condominio_nome));
+    unidades.forEach((u) => map.set(u.condominio_public_id, u.condominio_nome));
     return Array.from(map.entries()).map(([id, nome]) => ({ id, nome }));
   }, [condominios, unidades]);
 
@@ -135,7 +135,7 @@ export default function MoradoresPage() {
         toast.error(`Selecione um condomínio para o ${tipoUsuario}`);
         return;
       }
-      criarMorador(buildMoradorPayload({ ...data, condominio_id: condominioId }, tipoUsuario));
+      criarMorador(buildMoradorPayload({ ...data, condominio_public_id: condominioId }, tipoUsuario));
       return;
     }
 
@@ -143,7 +143,7 @@ export default function MoradoresPage() {
       toast.error("Selecione uma unidade");
       return;
     }
-    criarMorador(buildMoradorPayload({ ...data, unidade_id: unidadeId }, tipoUsuario));
+    criarMorador(buildMoradorPayload({ ...data, unidade_public_id: unidadeId }, tipoUsuario));
   };
 
   const handleTipoChange = (novoTipo: TipoUsuario) => {
@@ -203,7 +203,7 @@ export default function MoradoresPage() {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {moradores.map((m) => (
-                <tr key={m.id} className="hover:bg-gray-50 transition-colors">
+                <tr key={m.public_id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <UserCircle className="w-5 h-5 text-gray-300 shrink-0" />
@@ -313,7 +313,7 @@ export default function MoradoresPage() {
                       >
                         <option value="">— Selecione a unidade —</option>
                         {unidades.map((u) => (
-                          <option key={u.id} value={u.id}>
+                          <option key={u.public_id} value={u.public_id}>
                             {u.condominio_nome} · {u.bloco_nome} · Apt {u.numero}
                           </option>
                         ))}

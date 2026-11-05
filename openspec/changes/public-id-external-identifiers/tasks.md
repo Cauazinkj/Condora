@@ -31,7 +31,7 @@
 
 ## 7. Frontend — `feat(frontend): types e telas usam public_id`
 
-- [ ] 7.1 Types, formulários, listagens e portaria usam `public_id`. `npm test` e `type-check`
+- [x] 7.1 Types, formulários, listagens e portaria usam `public_id`. `npm test` e `type-check`
 
 ## 8. Documentação — `docs: ADR 0001 marcada como implementada`
 

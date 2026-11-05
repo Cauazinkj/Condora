@@ -4,7 +4,7 @@ export interface PortariaResumo {
 }
 
 export interface PortariaAcessoRecente {
-  id: string;
+  public_id: string;
   data_hora: string;
   status: string;
   observacao?: string | null;
@@ -13,7 +13,7 @@ export interface PortariaAcessoRecente {
 }
 
 export interface ValidarQRVisitante {
-  id: string;
+  public_id: string;
   nome: string;
   cpf?: string | null;
 }
