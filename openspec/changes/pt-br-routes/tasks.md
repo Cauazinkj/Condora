@@ -16,7 +16,7 @@
 
 ## 4. Visitantes — `refactor(frontend): /visitors vira /visitantes`
 
-- [ ] 4.1 Mover a página e o item do menu. Testes usam `/visitantes`
+- [x] 4.1 Mover a página e o item do menu. Testes usam `/visitantes`
 
 ## 5. Veículos e acessos — `refactor(frontend): /vehicles vira /veiculos e /access-control vira /acessos`
 

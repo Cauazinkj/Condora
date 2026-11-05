@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HOME_BY_TIPO, homeForTipo, isRouteAllowed } from "./auth-routes";
 
-const ROTAS_DE_GESTAO = ["/painel", "/moradores", "/visitors", "/vehicles", "/access-control"];
+const ROTAS_DE_GESTAO = ["/painel", "/moradores", "/visitantes", "/vehicles", "/access-control"];
 
 describe("homeForTipo", () => {
   it.each(Object.entries(HOME_BY_TIPO))("leva %s para %s", (tipo, home) => {
