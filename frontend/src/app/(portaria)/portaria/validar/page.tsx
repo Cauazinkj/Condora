@@ -6,6 +6,7 @@ import { QrCode, Loader2, CheckCircle2, XCircle, RotateCcw } from "lucide-react"
 import { toast } from "sonner";
 import { portariaService } from "@/services";
 import { formatApiError } from "@/lib/format-api-error";
+import { QrScanner } from "@/components/features/portaria/QrScanner";
 import type { ValidarQRResult } from "@/types";
 
 export default function ValidarQRPage() {
@@ -50,13 +51,23 @@ export default function ValidarQRPage() {
     inputRef.current?.focus();
   };
 
+  const aoEscanear = (token: string) => {
+    setCodigo(token);
+    setResultado(null);
+    validar(token);
+  };
+
   return (
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Validar QR Code</h1>
         <p className="text-gray-500 text-sm mt-1">
-          Cole o código ou use o leitor — o campo recebe o token automaticamente
+          Aponte a câmera para o QR. Se ela não abrir, cole o token no campo.
         </p>
+      </div>
+
+      <div className="card mb-6">
+        <QrScanner ativo={!isPending} onScan={aoEscanear} />
       </div>
 
       <div className="card mb-6">

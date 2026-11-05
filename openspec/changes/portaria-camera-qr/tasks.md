@@ -16,7 +16,7 @@
 
 ## 4. Página — `feat(portaria): /portaria/validar usa scanner com fallback manual`
 
-- [ ] 4.1 A página envia o token lido pelo mesmo `validarQR`. O campo manual permanece. Type-check passa
+- [x] 4.1 A página envia o token lido pelo mesmo `validarQR`. O campo manual permanece. Type-check passa
 
 ## 5. Feedback — `feat(portaria): feedback de válido, usado e expirado`
 
