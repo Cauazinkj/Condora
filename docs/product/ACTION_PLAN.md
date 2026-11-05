@@ -45,7 +45,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim (`006`) | ✅ |
 | C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ✅ |
 | C8 | `admin-audit-log` | D-16 | admin | sim (`007`) | ✅ |
-| C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ⬜ |
+| C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ✅ |
 | C10 | `portaria-camera-qr` | D-04 | porteiro | não | ⬜ |
 | C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | talvez | ⬜ |
 | C12 | `logs-retention` | D-23 | — | talvez | ⬜ |
@@ -200,16 +200,18 @@ Commits (detalhe em `openspec/changes/archive/2026-11-05-admin-audit-log/tasks.m
 
 ## C9 — `pt-br-routes`
 
-**Objetivo:** rotas do painel em pt-BR (ver `docs/ux/NAVIGATION.md`). Só renomear — sem mudança de comportamento.
+**Objetivo:** rotas do painel em pt-BR (ver `docs/ux/NAVIGATION.md`). Só renomear — sem mudança de comportamento. As cinco URLs antigas redirecionam de forma permanente.
 
-Commits:
+Commits (detalhe em `openspec/changes/archive/2026-11-05-pt-br-routes/tasks.md`):
 1. `docs(openspec): propõe change pt-br-routes`
-2. `refactor(frontend): /overview → /painel`
-3. `refactor(frontend): /residents → /moradores`
-4. `refactor(frontend): /visitors → /visitantes`
-5. `refactor(frontend): /vehicles → /veiculos e /access-control → /acessos`
-6. `feat(frontend): redirects das rotas antigas e auth-routes atualizado`
-7. `docs: archive da change`
+2. `refactor(frontend): /overview vira /painel`
+3. `refactor(frontend): home e menu usam /painel`
+4. `refactor(frontend): /residents vira /moradores`
+5. `refactor(frontend): /visitors vira /visitantes`
+6. `refactor(frontend): /vehicles vira /veiculos e /access-control vira /acessos`
+7. `feat(frontend): rotas antigas redirecionam para o pt-BR`
+8. `docs(ux): navegação pt-BR está no ar`
+9. `docs(openspec): arquiva change pt-br-routes`
 
 ## C10 — `portaria-camera-qr`
 
