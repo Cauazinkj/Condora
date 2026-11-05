@@ -9,6 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cpf import mask_cpf
 from app.core.deps import get_current_user, get_in_tenant_or_404, require_autoriza_visita, require_porteiro
 from app.core.identidade import por_public_id
 from app.db.database import get_db
@@ -72,7 +73,17 @@ async def listar_visitantes(
                 )
             )
     resultado = await db.execute(query)
-    return resultado.scalars().all()
+    return [
+        VisitanteResponse(
+            public_id=visitante.public_id,
+            nome=visitante.nome,
+            cpf=mask_cpf(visitante.cpf),
+            telefone=visitante.telefone,
+            foto_url=visitante.foto_url,
+            created_at=visitante.created_at,
+        )
+        for visitante in resultado.scalars().all()
+    ]
 
 
 @router.post("/{public_id}/qrcode", response_model=AcessoQRResponse, status_code=status.HTTP_201_CREATED)

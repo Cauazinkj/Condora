@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.cpf import mask_cpf
 from app.models.models import AcessoQR, Bloco, Unidade, Visitante
 from app.schemas.schemas import AcessoQRCreate
 
@@ -114,7 +115,7 @@ class QRCodeService:
             "visitante": {
                 "public_id": visitante.public_id,
                 "nome": visitante.nome,
-                "cpf": visitante.cpf,
+                "cpf": mask_cpf(visitante.cpf),
             }
             if visitante
             else None,

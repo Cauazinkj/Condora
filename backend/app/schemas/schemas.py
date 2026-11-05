@@ -106,6 +106,8 @@ class VisitanteBase(BaseModel):
     cpf: str
     telefone: Optional[str] = None
 
+
+class VisitanteCreate(VisitanteBase):
     @field_validator("cpf")
     @classmethod
     def validar_cpf(cls, v: str) -> str:
@@ -113,10 +115,6 @@ class VisitanteBase(BaseModel):
         if len(cpf) != 11:
             raise ValueError("CPF deve ter 11 dígitos")
         return cpf
-
-
-class VisitanteCreate(VisitanteBase):
-    pass
 
 
 class VisitanteResponse(VisitanteBase):

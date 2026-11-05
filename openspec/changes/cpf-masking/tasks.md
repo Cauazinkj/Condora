@@ -16,7 +16,7 @@
 
 ## 4. Visitantes — `feat(visitantes): listagem e validação de QR mascaram CPF`
 
-- [ ] 4.1 `GET /visitantes` e o visitante de `validar-qr` saem mascarados. Teste dos dois
+- [x] 4.1 `GET /visitantes` e o visitante de `validar-qr` saem mascarados. Teste dos dois
 
 ## 5. Contrato — `test(backend): nenhuma listagem retorna CPF completo`
 
