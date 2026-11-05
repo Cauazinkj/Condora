@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.cpf import mask_cpf
 from app.core.deps import get_current_user, get_in_tenant_or_404, require_gestao
 from app.core.identidade import por_public_id
 from app.core.roles import TIPOS_COM_UNIDADE, TIPOS_GESTAO, TIPOS_SO_COM_CONDOMINIO
@@ -73,7 +74,7 @@ def _exigir_condominio(usuario: Morador) -> uuid.UUID:
     return usuario.condominio_id
 
 
-async def resposta_morador(db: AsyncSession, morador: Morador) -> MoradorResponse:
+async def resposta_morador(db: AsyncSession, morador: Morador, *, mascarar_cpf: bool = False) -> MoradorResponse:
     unidade_public_id = None
     if morador.unidade_id is not None:
         unidade = await db.get(Unidade, morador.unidade_id)
@@ -87,7 +88,7 @@ async def resposta_morador(db: AsyncSession, morador: Morador) -> MoradorRespons
         unidade_public_id=unidade_public_id,
         condominio_public_id=condominio_public_id,
         nome=morador.nome,
-        cpf=morador.cpf,
+        cpf=mask_cpf(morador.cpf) if mascarar_cpf else morador.cpf,
         email=morador.email,
         telefone=morador.telefone,
         tipo=morador.tipo,
@@ -191,7 +192,7 @@ async def listar_moradores(
     query = query.offset((page - 1) * per_page).limit(per_page)
     resultado = await db.execute(query)
     moradores = resultado.scalars().all()
-    return [await resposta_morador(db, morador) for morador in moradores]
+    return [await resposta_morador(db, morador, mascarar_cpf=True) for morador in moradores]
 
 
 @router.get("/{public_id}", response_model=MoradorResponse)

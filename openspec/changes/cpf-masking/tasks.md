@@ -12,7 +12,7 @@
 
 ## 3. Moradores — `feat(moradores): listagem retorna CPF mascarado`
 
-- [ ] 3.1 `GET /moradores` mascara; `GET /moradores/{public_id}` e `/me` não. Teste dos dois
+- [x] 3.1 `GET /moradores` mascara; `GET /moradores/{public_id}` e `/me` não. Teste dos dois
 
 ## 4. Visitantes — `feat(visitantes): listagem e validação de QR mascaram CPF`
 

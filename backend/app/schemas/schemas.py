@@ -57,6 +57,12 @@ class MoradorBase(BaseModel):
     telefone: Optional[str] = None
     tipo: str = "morador"
 
+
+class MoradorCreate(MoradorBase):
+    unidade_public_id: Optional[uuid.UUID] = None
+    condominio_public_id: Optional[uuid.UUID] = None
+    password: str
+
     @field_validator("cpf")
     @classmethod
     def validar_cpf(cls, v: str) -> str:
@@ -64,12 +70,6 @@ class MoradorBase(BaseModel):
         if len(cpf) != 11:
             raise ValueError("CPF deve ter 11 dígitos")
         return cpf
-
-
-class MoradorCreate(MoradorBase):
-    unidade_public_id: Optional[uuid.UUID] = None
-    condominio_public_id: Optional[uuid.UUID] = None
-    password: str
 
     @field_validator("tipo")
     @classmethod
