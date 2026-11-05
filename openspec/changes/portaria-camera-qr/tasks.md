@@ -8,7 +8,7 @@
 
 ## 2. Biblioteca — `build(frontend): adiciona html5-qrcode`
 
-- [ ] 2.1 Dependência no `package.json`. O type-check segue passando sem importá-la ainda
+- [x] 2.1 Dependência no `package.json`. O type-check segue passando sem importá-la ainda
 
 ## 3. Scanner — `feat(portaria): componente QrScanner com permissão de câmera`
 
