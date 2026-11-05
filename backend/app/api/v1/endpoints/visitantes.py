@@ -23,6 +23,7 @@ from app.schemas.schemas import (
     VisitanteCreate,
     VisitanteResponse,
 )
+from app.services.audit_service import registrar_acao_admin
 from app.services.qr_service import QRCodeService
 
 router = APIRouter(prefix="/visitantes", tags=["Visitantes & Acesso QR"])
@@ -73,6 +74,8 @@ async def listar_visitantes(
                 )
             )
     resultado = await db.execute(query)
+    visitantes = resultado.scalars().all()
+    await registrar_acao_admin(db, usuario, "visitante.listar")
     return [
         VisitanteResponse(
             public_id=visitante.public_id,
@@ -82,7 +85,7 @@ async def listar_visitantes(
             foto_url=visitante.foto_url,
             created_at=visitante.created_at,
         )
-        for visitante in resultado.scalars().all()
+        for visitante in visitantes
     ]
 
 
@@ -121,6 +124,13 @@ async def gerar_qrcode(
 
     acesso, imagem = await QRCodeService.criar_acesso_qr(
         db, dados, morador.id, visitante.id, unidade_destino_id
+    )
+    await registrar_acao_admin(
+        db,
+        morador,
+        "visitante.gerar_qr",
+        condominio_id=visitante.condominio_id,
+        recurso_public_id=visitante.public_id,
     )
 
     return AcessoQRResponse(

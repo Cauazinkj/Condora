@@ -14,6 +14,7 @@ from app.core.security import hash_password
 from app.db.database import get_db
 from app.models.models import Morador
 from app.schemas.schemas import AdminSetupRequest, MoradorResponse, TipoUpdateRequest
+from app.services.audit_service import registrar_acao_admin
 
 router = APIRouter(prefix="/admin", tags=["Administração"])
 settings = get_settings()
@@ -86,4 +87,11 @@ async def alterar_tipo_morador(
     morador.tipo = dados.tipo
     await db.flush()
     await db.refresh(morador)
+    await registrar_acao_admin(
+        db,
+        _admin,
+        "morador.trocar_tipo",
+        condominio_id=morador.condominio_id,
+        recurso_public_id=morador.public_id,
+    )
     return await resposta_morador(db, morador)

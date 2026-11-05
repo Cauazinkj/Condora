@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.core.deps import require_admin, require_gestao
 from app.core.identidade import por_public_id
 from app.core.roles import TIPOS_GESTAO
+from app.services.audit_service import registrar_acao_admin
 from app.db.database import get_db
 from app.models.models import Bloco, Condominio, Morador, Unidade
 from app.schemas.schemas import (
@@ -248,6 +249,7 @@ async def listar_unidades(
         stmt = stmt.where(Condominio.id == condominio_id)
 
     result = await db.execute(stmt)
+    await registrar_acao_admin(db, usuario, "unidade.listar", condominio_id=condominio_id)
     return [
         UnidadeListItem(
             public_id=u.public_id,

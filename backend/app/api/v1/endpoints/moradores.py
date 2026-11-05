@@ -13,6 +13,7 @@ from app.core.security import hash_password
 from app.db.database import get_db
 from app.models.models import Bloco, Condominio, Morador, Unidade
 from app.schemas.schemas import MoradorCreate, MoradorResponse, MoradorUpdate
+from app.services.audit_service import registrar_acao_admin
 
 router = APIRouter(prefix="/moradores", tags=["Moradores"])
 
@@ -166,6 +167,9 @@ async def criar_morador(
     db.add(morador)
     await db.flush()
     await db.refresh(morador)
+    await registrar_acao_admin(
+        db, usuario, "morador.criar", condominio_id=morador.condominio_id, recurso_public_id=morador.public_id
+    )
     return await resposta_morador(db, morador)
 
 
@@ -192,6 +196,7 @@ async def listar_moradores(
     query = query.offset((page - 1) * per_page).limit(per_page)
     resultado = await db.execute(query)
     moradores = resultado.scalars().all()
+    await registrar_acao_admin(db, usuario, "morador.listar")
     return [await resposta_morador(db, morador, mascarar_cpf=True) for morador in moradores]
 
 
@@ -213,6 +218,9 @@ async def buscar_morador(
         if usuario.tipo not in ("admin", *TIPOS_GESTAO):
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Sem permissão")
 
+    await registrar_acao_admin(
+        db, usuario, "morador.ler", condominio_id=morador.condominio_id, recurso_public_id=morador.public_id
+    )
     return await resposta_morador(db, morador)
 
 
@@ -241,6 +249,9 @@ async def atualizar_morador(
 
     await db.flush()
     await db.refresh(morador)
+    await registrar_acao_admin(
+        db, usuario, "morador.atualizar", condominio_id=morador.condominio_id, recurso_public_id=morador.public_id
+    )
     return await resposta_morador(db, morador)
 
 
@@ -263,3 +274,6 @@ async def desativar_morador(
 
     morador.ativo = False
     await db.flush()
+    await registrar_acao_admin(
+        db, usuario, "morador.desativar", condominio_id=morador.condominio_id, recurso_public_id=morador.public_id
+    )

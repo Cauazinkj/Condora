@@ -16,7 +16,7 @@
 
 ## 4. Endpoints — `feat(admin): ações de bypass geram audit log`
 
-- [ ] 4.1 Moradores, visitantes, QR, unidades e troca de papel chamam o serviço quando o ator é admin
+- [x] 4.1 Moradores, visitantes, QR, unidades e troca de papel chamam o serviço quando o ator é admin
 
 ## 5. Teste de integração — `test(admin): ação de admin gera audit log sem PII`
 
