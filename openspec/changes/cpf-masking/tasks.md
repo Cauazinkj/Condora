@@ -8,7 +8,7 @@
 
 ## 2. Utilitário — `feat(backend): mask_cpf`
 
-- [ ] 2.1 `mask_cpf` devolve `***.***.***-XX`. Teste unitário cobre os dois últimos dígitos e ignora pontuação
+- [x] 2.1 `mask_cpf` devolve `***.***.***-XX`. Teste unitário cobre os dois últimos dígitos e ignora pontuação
 
 ## 3. Moradores — `feat(moradores): listagem retorna CPF mascarado`
 
