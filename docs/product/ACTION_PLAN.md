@@ -42,7 +42,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C3 | `add-gestor-role` | D-03 | gestor, sindico, admin | não | ✅ |
 | C4 | `tenant-isolation-hardening` | D-11 | todos | não | ✅ |
 | C5 | `qr-access-rules` | D-12, D-13, D-14, D-21 | morador, porteiro, gestor | sim (`005`) | ✅ |
-| C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim | ⬜ |
+| C6 | `public-id-external-identifiers` | D-10 (ADR 0001) | todos | sim (`006`) | ✅ |
 | C7 | `cpf-masking` | D-15 | porteiro, gestor | não | ⬜ |
 | C8 | `admin-audit-log` | D-16 | admin | sim | ⬜ |
 | C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ⬜ |
@@ -153,17 +153,20 @@ Antes da C5, a change `visitante-registrado-por` (migration `004`) fez o morador
 
 ## C6 — `public-id-external-identifiers`
 
-**Objetivo:** API não expõe PK interna (ADR 0001). Maior change do plano — manter commits por entidade.
+**Objetivo:** API não expõe PK interna (ADR 0001).
 
-Commits:
+Uma migration só (`006`): as oito tabelas expostas ganham `public_id`. Sem seeder; `gen_random_uuid()` preenche linha que já exista e o default sai no fim. O `sub` do JWT continua sendo a PK interna.
+
+Commits (detalhe em `openspec/changes/archive/2026-11-05-public-id-external-identifiers/tasks.md`):
 1. `docs(openspec): propõe change public-id-external-identifiers`
-2. `build(db): migration adiciona public_id em moradores` (repetir 1 commit por entidade: condomínios, unidades, visitantes, veículos)
+2. `build(db): migration 006 adiciona public_id nas tabelas expostas`
 3. `feat(moradores): rotas e respostas usam public_id`
 4. `feat(visitantes): rotas e respostas usam public_id`
 5. `feat(condominios): rotas e respostas usam public_id`
 6. `test(backend): respostas não contêm PK interna`
-7. `feat(frontend): types e services usam public_id`
-8. `docs: ADR 0001 aceita e archive da change`
+7. `feat(frontend): types e telas usam public_id`
+8. `docs: ADR 0001 marcada como implementada`
+9. `docs(openspec): arquiva change public-id-external-identifiers`
 
 ## C7 — `cpf-masking`
 
