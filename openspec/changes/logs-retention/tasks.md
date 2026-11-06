@@ -16,11 +16,11 @@
 
 ## 4. Script — `chore(scripts): expurgo local de logs de acesso`
 
-- [ ] 4.1 `scripts/expurgar-logs.ps1` chama o comando no container. O comentário mostra o agendamento diário, sem criar a tarefa
+- [x] 4.1 `scripts/expurgar-logs.ps1` chama o comando no container. O comentário mostra o agendamento diário, sem criar a tarefa
 
 ## 5. Documentação — `docs(security): retenção de logs é 6 meses`
 
-- [ ] 5.1 `docs/product/SECURITY.md` registra o prazo e que `audit_logs` fica de fora
+- [x] 5.1 `docs/product/SECURITY.md` registra o prazo e que `audit_logs` fica de fora
 
 ## Workflow follow-up
 
