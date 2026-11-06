@@ -1,6 +1,6 @@
-# 🏢 Condomínio Digital — MVP
+# Condora
 
-Sistema de gestão condominial com controle de acesso via QR Code.
+Gestão condominial com controle de acesso por QR Code na portaria.
 
 ---
 
@@ -24,9 +24,7 @@ condominio-mvp/
 │
 ├── frontend/                 # App Next.js (React + TypeScript)
 │   └── src/
-│       ├── app/              # Páginas (App Router)
-│       │   ├── login/        # Tela de login
-│       │   └── dashboard/    # Área logada
+│       ├── app/              # Páginas por papel (auth, gestão, portaria, morador, admin)
 │       ├── components/       # Componentes reutilizáveis
 │       ├── hooks/            # Hooks customizados (useAuth)
 │       ├── lib/              # Cliente HTTP (Axios)
@@ -44,7 +42,7 @@ condominio-mvp/
 └── openspec/                 # Specs comportamentais (Requirement + Scenario)
 ```
 
-> **Engenharia:** comece por [`docs/README.md`](./docs/README.md). O MVP oficial ainda está em review (`docs/product/DECISIONS_PENDING.md`).
+> **Engenharia:** comece por [`docs/README.md`](./docs/README.md). O MVP da Fase 1 está no código. Decisões em [`docs/product/DECISIONS_PENDING.md`](./docs/product/DECISIONS_PENDING.md).
 
 ---
 
@@ -172,7 +170,7 @@ async def test_porteiro_ve_resumo(client, login_como):
 ### Autenticação
 | Método | Rota              | Descrição              |
 |--------|-------------------|------------------------|
-| POST   | /api/v1/auth/login    | Login (retorna JWT)    |
+| POST   | /api/v1/auth/login    | Login (cookies HttpOnly; o body só traz o tipo) |
 | POST   | /api/v1/auth/refresh  | Renova o access token  |
 
 ### Moradores
@@ -180,44 +178,41 @@ async def test_porteiro_ve_resumo(client, login_como):
 |--------|---------------------------|------------------------|
 | GET    | /api/v1/moradores         | Listar (paginado)      |
 | POST   | /api/v1/moradores         | Criar                  |
-| GET    | /api/v1/moradores/{id}    | Buscar por ID          |
-| PATCH  | /api/v1/moradores/{id}    | Atualizar parcialmente |
-| DELETE | /api/v1/moradores/{id}    | Desativar (soft delete)|
+| GET    | /api/v1/moradores/{public_id}    | Buscar por public_id   |
+| PATCH  | /api/v1/moradores/{public_id}    | Atualizar parcialmente |
+| DELETE | /api/v1/moradores/{public_id}    | Desativar (soft delete)|
 
 ### Visitantes & QR Code
 | Método | Rota                                   | Descrição              |
 |--------|----------------------------------------|------------------------|
 | GET    | /api/v1/visitantes                     | Listar                 |
 | POST   | /api/v1/visitantes                     | Cadastrar              |
-| POST   | /api/v1/visitantes/{id}/qrcode         | Gerar QR de acesso     |
+| POST   | /api/v1/visitantes/{public_id}/qrcode  | Gerar QR de acesso     |
 | POST   | /api/v1/visitantes/validar-qr          | Validar QR na portaria |
 
 ---
 
 ## 🧪 Rodando os Testes
 
-```bash
-cd backend
-pytest tests/ -v
-```
+Os comandos estão na seção [Testes](#testes), mais acima. Não rode `pytest` direto no banco de desenvolvimento.
 
 ---
 
 ## 🗺️ Roadmap — Próximas Etapas
 
-> Fonte de verdade: [`docs/product/ROADMAP.md`](./docs/product/ROADMAP.md) (MVP oficial em review).
+> Fonte de verdade: [`docs/product/ROADMAP.md`](./docs/product/ROADMAP.md).
 
-### Fase 0 (atual) — documentação e segurança
+### Fase 0 — documentação e segurança
 - [x] Escopo, regras, RBAC, ERD (DBML + Mermaid), navegação, ADRs
-- [ ] Review de decisões (`docs/product/DECISIONS_PENDING.md`)
-- [ ] Congelar MVP oficial
+- [x] Review de decisões (`docs/product/DECISIONS_PENDING.md`)
+- [x] Congelar MVP oficial
 
-### Fase 1 — MVP (candidato)
-- Auth, RBAC, tenant isolation, moradores, visitantes/QR, portaria com câmera, logs
+### Fase 1 — MVP
+- Auth, RBAC, tenant, moradores, visitantes/QR, portaria com câmera, veículos e TAG, logs
 - Hardening de IDs/PII conforme `docs/product/SECURITY.md`
 
 ### Fase 2
-- Veículos/TAG RFID, fotos, push, app mobile
+- Fotos, push, app mobile
 
 ### Fase 3
 - Financeiro, reservas, hardware, facial, SaaS multi-tenant completo

@@ -16,7 +16,7 @@
 
 ## 4. README — `docs(readme): alinha o README ao Condora e ao MVP`
 
-- [ ] 4.1 Nome Condora, Fase 1 como o MVP no código, login por cookie e veículos fora da Fase 2
+- [x] 4.1 Nome Condora, Fase 1 como o MVP no código, login por cookie e veículos fora da Fase 2
 
 ## 5. Pronto — `docs(product): marca o checklist do MVP e conclui a Fase 1`
 
