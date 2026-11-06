@@ -36,6 +36,7 @@ async def test_listagens_nao_expoem_pk_interna(client, db, login_como):
         "/api/v1/moradores",
         "/api/v1/visitantes",
         "/api/v1/unidades",
+        "/api/v1/veiculos",
         "/api/v1/portaria/acessos-recentes",
         f"/api/v1/moradores/{gestor.public_id}",
     ]

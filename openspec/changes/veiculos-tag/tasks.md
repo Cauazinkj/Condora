@@ -8,7 +8,7 @@
 
 ## 2. Listagem e criação — `feat(veiculos): lista e cria veículo por public_id`
 
-- [ ] 2.1 `GET` e `POST /api/v1/veiculos` com `public_id`. Teste: gestor cria no próprio condomínio, outro condomínio é 404, TAG vazia repete, placa duplicada é 409, morador lista só o próprio
+- [x] 2.1 `GET` e `POST /api/v1/veiculos` com `public_id`. Teste: gestor cria no próprio condomínio, outro condomínio é 404, TAG vazia repete, placa duplicada é 409, morador lista só o próprio
 
 ## 3. Edição e desativação — `feat(veiculos): edita e desativa veículo`
 

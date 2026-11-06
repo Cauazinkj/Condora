@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core import redis as redis_client
 from app.core.config import get_settings
 from app.db.database import engine
-from app.api.v1.endpoints import admin, auth, condominios, moradores, portaria, visitantes
+from app.api.v1.endpoints import admin, auth, condominios, moradores, portaria, veiculos, visitantes
 
 settings = get_settings()
 
@@ -47,6 +47,7 @@ app.include_router(condominios.router, prefix=PREFIX)
 app.include_router(moradores.router, prefix=PREFIX)
 app.include_router(portaria.router, prefix=PREFIX)
 app.include_router(visitantes.router, prefix=PREFIX)
+app.include_router(veiculos.router, prefix=PREFIX)
 
 
 @app.get("/health", tags=["Sistema"])

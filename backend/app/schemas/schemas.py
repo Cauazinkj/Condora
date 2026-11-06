@@ -127,6 +127,29 @@ class VisitanteResponse(VisitanteBase):
 
 # ─────────────────────────── VEÍCULO ──────────────────────────
 
+def _formatar_placa(valor: str) -> str:
+    placa = valor.upper().strip()
+    if not placa or len(placa) > 10:
+        raise ValueError("Placa inválida")
+    return placa
+
+
+def _texto_obrigatorio(valor: str) -> str:
+    texto = valor.strip()
+    if not texto:
+        raise ValueError("Campo obrigatório")
+    return texto
+
+
+def _tag_ou_nula(valor: Optional[str]) -> Optional[str]:
+    if valor is None:
+        return None
+    texto = valor.strip()
+    if len(texto) > 100:
+        raise ValueError("TAG inválida")
+    return texto or None
+
+
 class VeiculoBase(BaseModel):
     placa: str
     modelo: str
@@ -136,20 +159,60 @@ class VeiculoBase(BaseModel):
     @field_validator("placa")
     @classmethod
     def formatar_placa(cls, v: str) -> str:
-        return v.upper().strip()
+        return _formatar_placa(v)
+
+    @field_validator("modelo", "cor")
+    @classmethod
+    def texto_obrigatorio(cls, v: str) -> str:
+        return _texto_obrigatorio(v)
+
+    @field_validator("tag_rfid")
+    @classmethod
+    def tag_vazia_e_nula(cls, v: Optional[str]) -> Optional[str]:
+        return _tag_ou_nula(v)
 
 
 class VeiculoCreate(VeiculoBase):
-    morador_id: uuid.UUID
+    morador_public_id: uuid.UUID
 
 
-class VeiculoResponse(VeiculoBase):
-    id: uuid.UUID
-    morador_id: uuid.UUID
+class VeiculoUpdate(BaseModel):
+    placa: Optional[str] = None
+    modelo: Optional[str] = None
+    cor: Optional[str] = None
+    tag_rfid: Optional[str] = None
+
+    @field_validator("placa")
+    @classmethod
+    def formatar_placa(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        return _formatar_placa(v)
+
+    @field_validator("modelo", "cor")
+    @classmethod
+    def texto_opcional(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        return _texto_obrigatorio(v)
+
+    @field_validator("tag_rfid")
+    @classmethod
+    def tag_vazia_e_nula(cls, v: Optional[str]) -> Optional[str]:
+        return _tag_ou_nula(v)
+
+
+class VeiculoResponse(BaseModel):
+    public_id: uuid.UUID
+    morador_public_id: uuid.UUID
+    morador_nome: str
+    unidade_resumo: Optional[str] = None
+    placa: str
+    modelo: str
+    cor: str
+    tag_rfid: Optional[str] = None
     ativo: bool
     created_at: datetime
-
-    model_config = {"from_attributes": True}
 
 
 # ─────────────────────────── QR CODE ──────────────────────────
