@@ -48,7 +48,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ✅ |
 | C10 | `portaria-camera-qr` | D-04 | porteiro | não | ✅ |
 | C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | não | ✅ |
-| C12 | `logs-retention` | D-23 | — | talvez | ⬜ |
+| C12 | `logs-retention` | D-23 | — | não | ✅ |
 | C13 | `mvp-readiness` | SCOPE §7 | todos | não | ⬜ |
 
 Princípio do roadmap: **segurança e isolamento antes de feature nova** — por isso C1–C8 vêm antes das telas novas (C9–C11).
@@ -241,14 +241,15 @@ Commits (detalhe em `openspec/changes/archive/2026-11-06-veiculos-tag/tasks.md`)
 
 ## C12 — `logs-retention`
 
-**Objetivo:** logs de acesso com mais de 6 meses são expurgados.
+**Objetivo:** logs de acesso com mais de 6 meses são expurgados. O instante exato fica. `audit_logs` não entra. Sem migration.
 
-Commits:
+Commits (detalhe em `openspec/changes/archive/2026-11-06-logs-retention/tasks.md`):
 1. `docs(openspec): propõe change logs-retention`
-2. `feat(backend): comando de expurgo de logs_acesso > 6 meses`
+2. `feat(backend): expurga logs_acesso com mais de 6 meses`
 3. `test(backend): expurgo mantém logs recentes`
-4. `chore(scripts): script/agendamento local do expurgo`
-5. `docs: SECURITY.md (retenção) e archive da change`
+4. `chore(scripts): expurgo local de logs de acesso`
+5. `docs(security): retenção de logs é 6 meses`
+6. `docs(openspec): arquiva change logs-retention`
 
 ## C13 — `mvp-readiness`
 
