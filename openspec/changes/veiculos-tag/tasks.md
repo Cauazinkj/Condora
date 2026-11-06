@@ -12,7 +12,7 @@
 
 ## 3. Edição e desativação — `feat(veiculos): edita e desativa veículo`
 
-- [ ] 3.1 `PATCH` e `DELETE` com soft delete. Teste: vizinho do mesmo condomínio recebe 403, outro condomínio tem o mesmo 404 de id inexistente, porteiro recebe 403 na escrita, inativo some da lista, admin grava audit sem placa
+- [x] 3.1 `PATCH` e `DELETE` com soft delete. Teste: vizinho do mesmo condomínio recebe 403, outro condomínio tem o mesmo 404 de id inexistente, porteiro recebe 403 na escrita, inativo some da lista, admin grava audit sem placa
 
 ## 4. Types e service — `feat(frontend): types e service de veículos`
 

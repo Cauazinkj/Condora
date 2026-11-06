@@ -9,7 +9,7 @@ from app.core.identidade import por_public_id
 from app.core.roles import TIPOS_GESTAO
 from app.db.database import get_db
 from app.models.models import Bloco, Morador, Unidade, Veiculo
-from app.schemas.schemas import VeiculoCreate, VeiculoResponse
+from app.schemas.schemas import VeiculoCreate, VeiculoResponse, VeiculoUpdate
 from app.services.audit_service import registrar_acao_admin
 
 router = APIRouter(prefix="/veiculos", tags=["Veículos"])
@@ -159,3 +159,47 @@ async def criar_veiculo(
         db, usuario, "veiculo.criar", condominio_id=dono.condominio_id, recurso_public_id=veiculo.public_id
     )
     return await resposta_veiculo(db, veiculo)
+
+
+@router.patch("/{public_id}", response_model=VeiculoResponse)
+async def atualizar_veiculo(
+    public_id: uuid.UUID,
+    dados: VeiculoUpdate,
+    db: AsyncSession = Depends(get_db),
+    usuario: Morador = Depends(require_escrever_veiculo),
+):
+    veiculo = await _buscar_ou_404(db, public_id)
+    dono = await db.get(Morador, veiculo.morador_id)
+    if dono is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NAO_ENCONTRADO)
+    _negar_se_nao_e_o_dono(usuario, dono, NAO_ENCONTRADO)
+    campos = dados.model_dump(exclude_unset=True)
+    placa = campos.get("placa", veiculo.placa)
+    tag = campos.get("tag_rfid", veiculo.tag_rfid)
+    await _garantir_unico(db, placa, tag, ignorar=veiculo.id)
+    for nome, valor in campos.items():
+        setattr(veiculo, nome, valor)
+    await db.flush()
+    await db.refresh(veiculo)
+    await registrar_acao_admin(
+        db, usuario, "veiculo.atualizar", condominio_id=dono.condominio_id, recurso_public_id=veiculo.public_id
+    )
+    return await resposta_veiculo(db, veiculo)
+
+
+@router.delete("/{public_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def desativar_veiculo(
+    public_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    usuario: Morador = Depends(require_escrever_veiculo),
+):
+    veiculo = await _buscar_ou_404(db, public_id)
+    dono = await db.get(Morador, veiculo.morador_id)
+    if dono is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NAO_ENCONTRADO)
+    _negar_se_nao_e_o_dono(usuario, dono, NAO_ENCONTRADO)
+    veiculo.ativo = False
+    await db.flush()
+    await registrar_acao_admin(
+        db, usuario, "veiculo.desativar", condominio_id=dono.condominio_id, recurso_public_id=veiculo.public_id
+    )
