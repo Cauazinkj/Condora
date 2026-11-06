@@ -20,7 +20,7 @@
 
 ## 5. Página — `feat(frontend): página /veiculos lista e cadastra`
 
-- [ ] 5.1 A página lista, cria, edita e desativa. O type-check passa
+- [x] 5.1 A página lista, cria, edita e desativa. O type-check passa
 
 ## 6. Documentação — `docs(domain): veículos entram no dicionário`
 
