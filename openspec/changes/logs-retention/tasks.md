@@ -8,7 +8,7 @@
 
 ## 2. Comando — `feat(backend): expurga logs_acesso com mais de 6 meses`
 
-- [ ] 2.1 `python -m app.retention` apaga `data_hora` anterior ao corte. Teste unitário do corte: 6 meses de calendário, dia inexistente e instante exato fora do corte
+- [x] 2.1 `python -m app.retention` apaga `data_hora` anterior ao corte. Teste unitário do corte: 6 meses de calendário, dia inexistente e instante exato fora do corte
 
 ## 3. Teste de integração — `test(backend): expurgo mantém logs recentes`
 
