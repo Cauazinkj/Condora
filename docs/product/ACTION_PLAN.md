@@ -49,7 +49,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C10 | `portaria-camera-qr` | D-04 | porteiro | não | ✅ |
 | C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | não | ✅ |
 | C12 | `logs-retention` | D-23 | — | não | ✅ |
-| C13 | `mvp-readiness` | SCOPE §7 | todos | não | ⬜ |
+| C13 | `mvp-readiness` | SCOPE §7 | todos | não | ✅ |
 
 Princípio do roadmap: **segurança e isolamento antes de feature nova** — por isso C1–C8 vêm antes das telas novas (C9–C11).
 
@@ -253,14 +253,15 @@ Commits (detalhe em `openspec/changes/archive/2026-11-06-logs-retention/tasks.md
 
 ## C13 — `mvp-readiness`
 
-**Objetivo:** fechar a definição de pronto do MVP.
+**Objetivo:** fechar a definição de pronto do MVP. Checklist da seção 7 de `SCOPE.md` marcado. Fase 1 concluída.
 
-Commits:
+Commits (detalhe em `openspec/changes/archive/2026-11-06-mvp-readiness/tasks.md`):
 1. `docs(openspec): propõe change mvp-readiness`
-2. `test(portaria): smoke do fluxo feliz (criar visitante → gerar QR → validar)`
-3. `chore(backend): garante que logs da aplicação não contêm CPF/senha/token`
-4. `docs: README alinhado ao Condora e ao MVP`
-5. `docs: checklist SCOPE §7 marcado e ROADMAP Fase 1 concluída`
+2. `test(portaria): smoke do fluxo feliz até validar o QR`
+3. `chore(backend): logs não levam CPF, senha nem token`
+4. `docs(readme): alinha o README ao Condora e ao MVP`
+5. `docs(product): marca o checklist do MVP e conclui a Fase 1`
+6. `docs(openspec): arquiva change mvp-readiness`
 
 ---
 
