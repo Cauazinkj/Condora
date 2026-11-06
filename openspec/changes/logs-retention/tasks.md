@@ -12,7 +12,7 @@
 
 ## 3. Teste de integração — `test(backend): expurgo mantém logs recentes`
 
-- [ ] 3.1 Log anterior ao corte some; o do instante exato e o recente ficam. `audit_logs` não é apagado
+- [x] 3.1 Log anterior ao corte some; o do instante exato e o recente ficam. `audit_logs` não é apagado
 
 ## 4. Script — `chore(scripts): expurgo local de logs de acesso`
 
