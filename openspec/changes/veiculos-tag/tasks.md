@@ -16,7 +16,7 @@
 
 ## 4. Types e service — `feat(frontend): types e service de veículos`
 
-- [ ] 4.1 `veiculos.service` chama `/veiculos`. O type-check passa
+- [x] 4.1 `veiculos.service` chama `/veiculos`. O type-check passa
 
 ## 5. Página — `feat(frontend): página /veiculos lista e cadastra`
 
