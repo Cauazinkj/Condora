@@ -12,7 +12,7 @@
 
 ## 3. Logs — `chore(backend): logs não levam CPF, senha nem token`
 
-- [ ] 3.1 Filtro no logger raiz. Teste unitário: uma linha com senha, CPF e JWT sai sem esses valores
+- [x] 3.1 Filtro no logger raiz. Teste unitário: uma linha com senha, CPF e JWT sai sem esses valores
 
 ## 4. README — `docs(readme): alinha o README ao Condora e ao MVP`
 

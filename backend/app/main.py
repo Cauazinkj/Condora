@@ -5,10 +5,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core import redis as redis_client
 from app.core.config import get_settings
+from app.core.log_seguro import instalar
 from app.db.database import engine
 from app.api.v1.endpoints import admin, auth, condominios, moradores, portaria, veiculos, visitantes
 
 settings = get_settings()
+instalar()
 
 
 @asynccontextmanager
