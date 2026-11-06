@@ -8,7 +8,7 @@
 
 ## 2. Smoke — `test(portaria): smoke do fluxo feliz até validar o QR`
 
-- [ ] 2.1 Morador cria visitante, gera QR e o porteiro do mesmo condomínio valida. A validação responde em menos de 5 s, o CPF sai mascarado e o log fica `permitido`
+- [x] 2.1 Morador cria visitante, gera QR e o porteiro do mesmo condomínio valida. A validação responde em menos de 5 s, o CPF sai mascarado e o log fica `permitido`
 
 ## 3. Logs — `chore(backend): logs não levam CPF, senha nem token`
 
