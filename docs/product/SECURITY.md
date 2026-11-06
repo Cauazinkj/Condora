@@ -52,14 +52,14 @@ Ver ADR: [0001-uuid-and-external-identifiers.md](../adr/0001-uuid-and-external-i
 | CPF | Sensível no contexto BR | Morador (obrigatório), visitante (opcional) | Mascarar na UI (`***.***.***-XX`); nunca no QR; hash/cifrado em roadmap |
 | E-mail / telefone | Pessoal | Morador | Não listar para porteiro sem necessidade |
 | Foto | Pessoal | URLs | Storage privado + URL assinada (Fase 2) |
-| Histórico de acesso | Pessoal / comportamental | `logs_acesso` | Retenção limitada; acesso só síndico/porteiro do tenant |
+| Histórico de acesso | Pessoal / comportamental | `logs_acesso` | Retenção de 6 meses (D-23); acesso só síndico/porteiro do tenant |
 | Senha | Segredo | `senha_hash` | Só bcrypt; nunca logar |
 
 ### Princípios LGPD (operacionais)
 
 1. **Minimização** — API não devolve campo que a tela não usa  
 2. **Limitação de finalidade** — visitante existe para acesso, não marketing  
-3. **Retenção** — definir prazo para logs e visitantes inativos (review)  
+3. **Retenção** — `logs_acesso` fica 6 meses e o que passa disso sai no `scripts/expurgar-logs.ps1`. `audit_logs` não entra nesse prazo.  
 4. **Acesso** — RBAC + tenant; admin da plataforma ≠ síndico  
 5. **Integridade** — soft delete; não apagar logs de auditoria sem processo  
 
