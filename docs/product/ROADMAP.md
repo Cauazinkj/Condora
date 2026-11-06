@@ -1,7 +1,7 @@
 # Roadmap — Condora
 
-> **Status:** DRAFT · Fase 0  
-> Datas são relativas (sem calendário rígido). Congelar após review de escopo.
+> **Status:** Fase 1 concluída · 2026-11-06  
+> Datas são relativas (sem calendário rígido). O review de escopo está congelado.
 
 ## Visão das fases
 
@@ -14,9 +14,9 @@ ADRs            + QR + logs          Notificações        Hardware / facial
 
 ---
 
-## Fase 0 — Fundação de engenharia (atual)
+## Fase 0 — Fundação de engenharia
 
-**Objetivo:** decidir antes de codar (ou re-codar) o que importa.
+**Objetivo:** decidir antes de codar (ou re-codar) o que importa. Concluída.
 
 | Entrega | Artefato |
 |---------|----------|
@@ -33,9 +33,9 @@ ADRs            + QR + logs          Notificações        Hardware / facial
 
 ---
 
-## Fase 1 — MVP (candidato)
+## Fase 1 — MVP
 
-**Objetivo:** um condomínio opera portaria digital com QR de forma segura.
+**Objetivo:** um condomínio opera portaria digital com QR de forma segura. Concluída no código (C0–C13).
 
 ### Inclui
 
@@ -56,7 +56,7 @@ ADRs            + QR + logs          Notificações        Hardware / facial
 
 Financeiro, mobile, push, facial, hardware de cancelas, modo suporte formal.
 
-**Definição de pronto:** checklist da seção 7 de `SCOPE.md` verde + OpenSpec sync.
+**Definição de pronto:** checklist da seção 7 de `SCOPE.md` marcado. OpenSpec das changes C0–C13 arquivado.
 
 ---
 
@@ -64,11 +64,9 @@ Financeiro, mobile, push, facial, hardware de cancelas, modo suporte formal.
 
 | Item | Valor |
 |------|--------|
-| Veículos + TAG RFID (API + UI) | Acesso veicular rastreável |
 | Fotos de morador/visitante | Identificação visual na portaria |
 | Notificações (e-mail/push) | “Visitante chegou” |
 | App mobile (Expo) | Morador gera QR no celular |
-| Câmera QR na portaria | Menos digitação / cola de token |
 | Observabilidade | Logs estruturados, alertas, métricas |
 
 ---

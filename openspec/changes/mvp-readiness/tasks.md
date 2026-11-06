@@ -20,7 +20,7 @@
 
 ## 5. Pronto — `docs(product): marca o checklist do MVP e conclui a Fase 1`
 
-- [ ] 5.1 Seção 7 de `SCOPE.md` marcada. `ROADMAP.md` deixa a Fase 1 concluída
+- [x] 5.1 Seção 7 de `SCOPE.md` marcada. `ROADMAP.md` deixa a Fase 1 concluída
 
 ## Workflow follow-up
 
