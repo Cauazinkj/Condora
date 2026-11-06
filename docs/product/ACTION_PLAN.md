@@ -47,7 +47,7 @@ Os commits listados em cada change são o **ponto de partida** para o `tasks.md`
 | C8 | `admin-audit-log` | D-16 | admin | sim (`007`) | ✅ |
 | C9 | `pt-br-routes` | D-20 | gestor, sindico | não | ✅ |
 | C10 | `portaria-camera-qr` | D-04 | porteiro | não | ✅ |
-| C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | talvez | ⬜ |
+| C11 | `veiculos-tag` | D-02 | gestor, morador, porteiro | não | ✅ |
 | C12 | `logs-retention` | D-23 | — | talvez | ⬜ |
 | C13 | `mvp-readiness` | SCOPE §7 | todos | não | ⬜ |
 
@@ -228,17 +228,16 @@ Commits (detalhe em `openspec/changes/archive/2026-11-05-portaria-camera-qr/task
 
 ## C11 — `veiculos-tag`
 
-**Objetivo:** CRUD de veículos + TAG por unidade (API + UI).
+**Objetivo:** CRUD de veículos + TAG por unidade (API + UI). Sem migration: `tag_rfid` e `public_id` já existiam, e o condomínio é o do morador dono.
 
-Commits:
+Commits (detalhe em `openspec/changes/archive/2026-11-06-veiculos-tag/tasks.md`):
 1. `docs(openspec): propõe change veiculos-tag`
-2. `build(db): migration ajusta veículos (tag, public_id, condominio_id)` (se necessário)
-3. `feat(veiculos): schemas e endpoints de listagem/criação`
-4. `feat(veiculos): edição e soft delete`
-5. `test(veiculos): CRUD e isolamento de tenant`
-6. `feat(frontend): types e service de veículos`
-7. `feat(frontend): página /veiculos com listagem e formulário`
-8. `docs: archive da change`
+2. `feat(veiculos): lista e cria veículo por public_id`
+3. `feat(veiculos): edita e desativa veículo`
+4. `feat(frontend): types e service de veículos`
+5. `feat(frontend): página /veiculos lista e cadastra`
+6. `docs(domain): veículos entram no dicionário`
+7. `docs(openspec): arquiva change veiculos-tag`
 
 ## C12 — `logs-retention`
 

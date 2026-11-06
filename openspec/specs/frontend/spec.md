@@ -61,7 +61,7 @@ The frontend SHALL distinguish between fully implemented pages and placeholders.
 | `/painel` | Implemented |
 | `/moradores` | Implemented |
 | `/visitantes` | Implemented |
-| `/veiculos` | Placeholder |
+| `/veiculos` | Implemented |
 | `/acessos` | Placeholder |
 | `/portaria` | Implemented (dashboard) |
 | `/portaria/validar` | Implemented |
@@ -86,8 +86,8 @@ The frontend SHALL distinguish between fully implemented pages and placeholders.
 
 #### Scenario: Agent implements a placeholder page
 
-- **GIVEN** `/veiculos` is currently a placeholder
-- **WHEN** a change proposes vehicles UI work
+- **GIVEN** `/acessos` is currently a placeholder
+- **WHEN** a change proposes access-control UI work
 - **THEN** the change SHALL use delta specs with ADDED requirements, not assume the UI already exists
 
 ### Requirement: API client layer
