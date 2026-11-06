@@ -24,7 +24,7 @@
 
 ## 6. Documentação — `docs(domain): veículos entram no dicionário`
 
-- [ ] 6.1 `docs/data/DATA_DICTIONARY.md` deixa de tratar a tabela como fora do MVP
+- [x] 6.1 `docs/data/DATA_DICTIONARY.md` deixa de tratar a tabela como fora do MVP
 
 ## Workflow follow-up
 
