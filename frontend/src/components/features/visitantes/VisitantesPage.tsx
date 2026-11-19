@@ -18,15 +18,13 @@ import {
 } from "lucide-react";
 import { visitorsService, condominiosService } from "@/services";
 import { formatApiError } from "@/lib/format-api-error";
+import { janelaExcede24h } from "@/lib/qr-validade";
 import { useAuth } from "@/hooks/useAuth";
 import type { QRAccessResponse, Visitor } from "@/types";
 
 const visitanteSchema = z.object({
   nome: z.string().min(2, "Nome muito curto"),
-  cpf: z
-    .string()
-    .optional()
-    .refine((v) => !v || /^\d{11}$/.test(v), "CPF deve ter 11 dígitos"),
+  cpf: z.string().length(11, "CPF deve ter 11 dígitos").regex(/^\d+$/, "Somente números"),
   telefone: z.string().optional(),
 });
 
@@ -54,7 +52,8 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
   const [validade, setValidade] = useState(defaultValidade);
   const [qrResult, setQrResult] = useState<QRAccessResponse | null>(null);
 
-  const precisaSelecionarUnidade = !user?.unidade_id;
+  const precisaSelecionarUnidade = !user?.unidade_public_id;
+  const podeGerarQr = !!user && user.tipo !== "porteiro";
 
   const { data: visitantes = [], isLoading } = useQuery({
     queryKey: ["visitantes"],
@@ -67,9 +66,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
     enabled: precisaSelecionarUnidade,
   });
 
-  const unidadeDestinoId = user?.unidade_id ?? unidadeId;
-
-  const podeGerarQr = !!user && (!precisaSelecionarUnidade || !!unidadeId);
+  const unidadeDestinoId = unidadeId.trim();
 
   const {
     register,
@@ -95,9 +92,9 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
 
   const { mutate: gerarQr, isPending: gerandoQr } = useMutation({
     mutationFn: (visitante: Visitor) =>
-      visitorsService.generateQRCode(visitante.id, {
-        visitante_id: visitante.id,
-        unidade_destino_id: unidadeDestinoId!,
+      visitorsService.generateQRCode(visitante.public_id, {
+        visitante_public_id: visitante.public_id,
+        ...(unidadeDestinoId ? { unidade_destino_public_id: unidadeDestinoId } : {}),
         valido_de: new Date(validade.valido_de).toISOString(),
         valido_ate: new Date(validade.valido_ate).toISOString(),
       }),
@@ -114,8 +111,8 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
     setQrVisitante(visitante);
     setQrResult(null);
     setValidade(defaultValidade());
-    if (!user?.unidade_id && unidades.length === 1) {
-      setUnidadeId(unidades[0].id);
+    if (!user?.unidade_public_id && unidades.length === 1) {
+      setUnidadeId(unidades[0].public_id);
     }
   };
 
@@ -133,7 +130,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
   const onSubmit = (data: VisitanteForm) => {
     criarVisitante({
       nome: data.nome,
-      cpf: data.cpf || undefined,
+      cpf: data.cpf,
       telefone: data.telefone || undefined,
     });
   };
@@ -172,13 +169,6 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
         </button>
       </div>
 
-      {!podeGerarQr && user?.tipo === "morador" && !user.unidade_id && (
-        <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Sua conta não está vinculada a uma unidade. Peça ao síndico para associar seu apartamento
-          antes de autorizar visitas.
-        </div>
-      )}
-
       <div className="card p-0 overflow-hidden">
         {isLoading ? (
           <div className="flex justify-center py-12">
@@ -208,7 +198,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {visitantes.map((v) => (
-                <tr key={v.id} className="hover:bg-gray-50 transition-colors">
+                <tr key={v.public_id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-3">
                       <UserCheck className="w-5 h-5 text-gray-300 shrink-0" />
@@ -261,7 +251,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
-                  CPF (opcional)
+                  CPF
                 </label>
                 <input
                   {...register("cpf")}
@@ -323,7 +313,7 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
                   {precisaSelecionarUnidade && (
                     <div>
                       <label htmlFor="unidade-qr" className="block text-sm font-medium text-gray-700 mb-1">
-                        Unidade de destino
+                        Unidade de destino (opcional)
                       </label>
                       <select
                         id="unidade-qr"
@@ -331,9 +321,9 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
                         onChange={(e) => setUnidadeId(e.target.value)}
                         className="input w-full"
                       >
-                        <option value="">— Selecione —</option>
+                        <option value="">— Sem unidade —</option>
                         {unidades.map((u) => (
-                          <option key={u.id} value={u.id}>
+                          <option key={u.public_id} value={u.public_id}>
                             {u.bloco_nome} · Apt {u.numero}
                           </option>
                         ))}
@@ -366,8 +356,14 @@ export function VisitantesPage({ backHref }: VisitantesPageProps) {
                   </div>
                   <button
                     type="button"
-                    onClick={() => gerarQr(qrVisitante)}
-                    disabled={gerandoQr || !unidadeDestinoId}
+                    onClick={() => {
+                      if (janelaExcede24h(validade.valido_de, validade.valido_ate)) {
+                        toast.error("A validade do QR não pode passar de 24 horas");
+                        return;
+                      }
+                      gerarQr(qrVisitante);
+                    }}
+                    disabled={gerandoQr}
                     className="btn-primary w-full flex items-center justify-center gap-2"
                   >
                     {gerandoQr ? <Loader2 className="w-4 h-4 animate-spin" /> : <QrCode className="w-4 h-4" />}

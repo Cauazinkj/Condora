@@ -1,17 +1,18 @@
-export type UserTipo = "admin" | "sindico" | "porteiro" | "morador";
+export type UserTipo = "admin" | "gestor" | "sindico" | "porteiro" | "morador";
 
 export interface LoginResponse {
   tipo: UserTipo;
 }
 
 export interface MoradorMe {
-  id: string;
+  public_id: string;
   nome: string;
   cpf: string;
   email: string;
   telefone?: string | null;
   tipo: UserTipo;
-  unidade_id?: string | null;
+  unidade_public_id?: string | null;
+  condominio_public_id?: string | null;
   foto_url?: string | null;
   ativo: boolean;
   created_at: string;

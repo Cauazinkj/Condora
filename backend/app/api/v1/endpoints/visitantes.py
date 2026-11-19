@@ -2,16 +2,18 @@
 Endpoints de visitantes e geração de QR Code de acesso.
 """
 import uuid
+from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
-from app.core.deps import get_current_user, require_porteiro, require_residente
+from app.core.cpf import mask_cpf
+from app.core.deps import get_current_user, get_in_tenant_or_404, require_autoriza_visita, require_porteiro
+from app.core.identidade import por_public_id
 from app.db.database import get_db
-from app.models.models import LogAcesso, Morador, Unidade, Visitante
+from app.models.models import AcessoQR, Bloco, LogAcesso, Morador, Unidade, Visitante
 from app.schemas.schemas import (
     AcessoQRCreate,
     AcessoQRResponse,
@@ -21,6 +23,7 @@ from app.schemas.schemas import (
     VisitanteCreate,
     VisitanteResponse,
 )
+from app.services.audit_service import registrar_acao_admin
 from app.services.qr_service import QRCodeService
 
 router = APIRouter(prefix="/visitantes", tags=["Visitantes & Acesso QR"])
@@ -36,7 +39,11 @@ async def cadastrar_visitante(
     db: AsyncSession = Depends(get_db),
     usuario: Morador = Depends(get_current_user),
 ):
-    visitante = Visitante(**dados.model_dump(), condominio_id=usuario.condominio_id)
+    visitante = Visitante(
+        **dados.model_dump(),
+        condominio_id=usuario.condominio_id,
+        registrado_por_id=usuario.id,
+    )
     db.add(visitante)
     await db.flush()
     await db.refresh(visitante)
@@ -50,50 +57,84 @@ async def listar_visitantes(
 ):
     query = select(Visitante)
     if usuario.tipo != "admin":
+        if usuario.condominio_id is None:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Usuário sem condomínio vinculado",
+            )
         query = query.where(Visitante.condominio_id == usuario.condominio_id)
+        if usuario.tipo == "morador":
+            autorizados = select(AcessoQR.visitante_id).where(
+                AcessoQR.morador_autorizador_id == usuario.id
+            )
+            query = query.where(
+                or_(
+                    Visitante.registrado_por_id == usuario.id,
+                    Visitante.id.in_(autorizados),
+                )
+            )
     resultado = await db.execute(query)
-    return resultado.scalars().all()
+    visitantes = resultado.scalars().all()
+    await registrar_acao_admin(db, usuario, "visitante.listar")
+    return [
+        VisitanteResponse(
+            public_id=visitante.public_id,
+            nome=visitante.nome,
+            cpf=mask_cpf(visitante.cpf),
+            telefone=visitante.telefone,
+            foto_url=visitante.foto_url,
+            created_at=visitante.created_at,
+        )
+        for visitante in visitantes
+    ]
 
 
-@router.post("/{visitante_id}/qrcode", response_model=AcessoQRResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/{public_id}/qrcode", response_model=AcessoQRResponse, status_code=status.HTTP_201_CREATED)
 async def gerar_qrcode(
-    visitante_id: uuid.UUID,
+    public_id: uuid.UUID,
     dados: AcessoQRCreate,
     db: AsyncSession = Depends(get_db),
-    morador: Morador = Depends(require_residente),
+    morador: Morador = Depends(require_autoriza_visita),
 ):
-    unidade_destino_id = dados.unidade_destino_id
-
-    if morador.tipo == "morador":
-        if morador.unidade_id is None:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Usuário sem unidade vinculada não pode autorizar visitas",
-            )
-        unidade_destino_id = morador.unidade_id
-    elif morador.unidade_id is None:
-        unidade_result = await db.execute(
-            select(Unidade)
-            .where(Unidade.id == dados.unidade_destino_id)
-            .options(selectinload(Unidade.bloco))
+    if dados.valido_ate - dados.valido_de > timedelta(hours=24):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Validade do QR não pode passar de 24 horas",
         )
-        unidade = unidade_result.scalar_one_or_none()
-        if not unidade:
-            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Unidade não encontrada")
-        if unidade.bloco.condominio_id != morador.condominio_id:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Unidade fora do seu condomínio")
 
-    resultado = await db.execute(select(Visitante).where(Visitante.id == visitante_id))
-    visitante = resultado.scalar_one_or_none()
+    visitante = await por_public_id(db, Visitante, public_id)
+    get_in_tenant_or_404(
+        morador,
+        visitante,
+        visitante.condominio_id if visitante else None,
+        "Visitante não encontrado",
+    )
 
-    if not visitante:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Visitante não encontrado")
+    unidade_destino_id = None
+    if dados.unidade_destino_public_id is not None:
+        unidade = await por_public_id(db, Unidade, dados.unidade_destino_public_id)
+        bloco = await db.get(Bloco, unidade.bloco_id) if unidade else None
+        get_in_tenant_or_404(
+            morador,
+            bloco,
+            bloco.condominio_id if bloco else None,
+            "Unidade não encontrada",
+        )
+        unidade_destino_id = unidade.id
 
-    dados_com_unidade = dados.model_copy(update={"unidade_destino_id": unidade_destino_id})
-    acesso, imagem = await QRCodeService.criar_acesso_qr(db, dados_com_unidade, morador.id)
+    acesso, imagem = await QRCodeService.criar_acesso_qr(
+        db, dados, morador.id, visitante.id, unidade_destino_id
+    )
+    await registrar_acao_admin(
+        db,
+        morador,
+        "visitante.gerar_qr",
+        condominio_id=visitante.condominio_id,
+        recurso_public_id=visitante.public_id,
+    )
 
     return AcessoQRResponse(
-        id=acesso.id,
+        public_id=acesso.public_id,
         token_acesso=acesso.token_acesso,
         imagem_qr_base64=imagem,
         valido_de=acesso.valido_de,
@@ -109,7 +150,12 @@ async def validar_qrcode(
     db: AsyncSession = Depends(get_db),
     porteiro: Morador = Depends(require_porteiro),
 ):
-    resultado = await QRCodeService.validar_qr(db, body.codigo)
+    if porteiro.condominio_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Usuário sem condomínio vinculado",
+        )
+    resultado = await QRCodeService.validar_qr(db, body.codigo, porteiro.condominio_id)
 
     visitante_id = resultado.get("visitante_id")
     if visitante_id and isinstance(visitante_id, uuid.UUID):
@@ -139,6 +185,6 @@ async def validar_qrcode(
         motivo=resultado.get("motivo"),
         visitante=ValidarQRVisitanteBrief(**visitante_data) if visitante_data else None,
         unidade=ValidarQRUnidadeBrief(**unidade_data) if unidade_data else None,
-        visitante_id=resultado.get("visitante_id"),
-        unidade_destino_id=resultado.get("unidade_destino_id"),
+        visitante_public_id=resultado.get("visitante_public_id"),
+        unidade_destino_public_id=resultado.get("unidade_destino_public_id"),
     )

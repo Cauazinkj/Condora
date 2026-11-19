@@ -6,6 +6,8 @@ import { QrCode, Loader2, CheckCircle2, XCircle, RotateCcw } from "lucide-react"
 import { toast } from "sonner";
 import { portariaService } from "@/services";
 import { formatApiError } from "@/lib/format-api-error";
+import { QrScanner } from "@/components/features/portaria/QrScanner";
+import { classificarValidacao } from "@/lib/validacao-feedback";
 import type { ValidarQRResult } from "@/types";
 
 export default function ValidarQRPage() {
@@ -50,13 +52,23 @@ export default function ValidarQRPage() {
     inputRef.current?.focus();
   };
 
+  const aoEscanear = (token: string) => {
+    setCodigo(token);
+    setResultado(null);
+    validar(token);
+  };
+
   return (
     <div>
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">Validar QR Code</h1>
         <p className="text-gray-500 text-sm mt-1">
-          Cole o código ou use o leitor — o campo recebe o token automaticamente
+          Aponte a câmera para o QR. Se ela não abrir, cole o token no campo.
         </p>
+      </div>
+
+      <div className="card mb-6">
+        <QrScanner ativo={!isPending} onScan={aoEscanear} />
       </div>
 
       <div className="card mb-6">
@@ -97,49 +109,77 @@ export default function ValidarQRPage() {
         </form>
       </div>
 
-      {resultado && (
-        <div
-          className={`card border-2 ${
-            resultado.valido ? "border-emerald-200 bg-emerald-50/50" : "border-red-200 bg-red-50/50"
-          }`}
-        >
-          <div className="flex items-start gap-4">
-            {resultado.valido ? (
-              <CheckCircle2 className="w-10 h-10 text-emerald-600 shrink-0" />
-            ) : (
-              <XCircle className="w-10 h-10 text-red-600 shrink-0" />
-            )}
-            <div className="flex-1">
-              <p className={`text-xl font-bold ${resultado.valido ? "text-emerald-800" : "text-red-800"}`}>
-                {resultado.valido ? "Acesso permitido" : "Acesso negado"}
+      {resultado && <ResultadoValidacao resultado={resultado} />}
+    </div>
+  );
+}
+
+const VISUAL: Record<
+  ReturnType<typeof classificarValidacao>["tom"],
+  { caixa: string; titulo: string; motivo: string; icone: string }
+> = {
+  permitido: {
+    caixa: "border-emerald-200 bg-emerald-50/50",
+    titulo: "text-emerald-800",
+    motivo: "text-emerald-800",
+    icone: "text-emerald-600",
+  },
+  usado: {
+    caixa: "border-amber-200 bg-amber-50/50",
+    titulo: "text-amber-950",
+    motivo: "text-amber-900",
+    icone: "text-amber-600",
+  },
+  expirado: {
+    caixa: "border-orange-200 bg-orange-50/50",
+    titulo: "text-orange-950",
+    motivo: "text-orange-900",
+    icone: "text-orange-600",
+  },
+  negado: {
+    caixa: "border-red-200 bg-red-50/50",
+    titulo: "text-red-800",
+    motivo: "text-red-700",
+    icone: "text-red-600",
+  },
+};
+
+function ResultadoValidacao({ resultado }: { resultado: ValidarQRResult }) {
+  const feedback = classificarValidacao(resultado);
+  const visual = VISUAL[feedback.tom];
+  const Icone = feedback.tom === "permitido" ? CheckCircle2 : XCircle;
+
+  return (
+    <div className={`card border-2 ${visual.caixa}`}>
+      <div className="flex items-start gap-4">
+        <Icone className={`w-10 h-10 shrink-0 ${visual.icone}`} />
+        <div className="flex-1">
+          <p className={`text-xl font-bold ${visual.titulo}`}>{feedback.titulo}</p>
+
+          {resultado.motivo && !resultado.valido && (
+            <p className={`mt-1 ${visual.motivo}`}>{resultado.motivo}</p>
+          )}
+
+          {resultado.valido && resultado.visitante && (
+            <div className="mt-4 space-y-2 text-gray-800">
+              <p>
+                <span className="text-gray-500 text-sm">Visitante</span>
+                <br />
+                <span className="font-semibold text-lg">{resultado.visitante.nome}</span>
               </p>
-
-              {resultado.motivo && !resultado.valido && (
-                <p className="text-red-700 mt-1">{resultado.motivo}</p>
-              )}
-
-              {resultado.valido && resultado.visitante && (
-                <div className="mt-4 space-y-2 text-gray-800">
-                  <p>
-                    <span className="text-gray-500 text-sm">Visitante</span>
-                    <br />
-                    <span className="font-semibold text-lg">{resultado.visitante.nome}</span>
-                  </p>
-                  {resultado.unidade && (
-                    <p>
-                      <span className="text-gray-500 text-sm">Destino</span>
-                      <br />
-                      <span className="font-medium">
-                        {resultado.unidade.bloco} · Apt {resultado.unidade.numero}
-                      </span>
-                    </p>
-                  )}
-                </div>
+              {resultado.unidade && (
+                <p>
+                  <span className="text-gray-500 text-sm">Destino</span>
+                  <br />
+                  <span className="font-medium">
+                    {resultado.unidade.bloco} · Apt {resultado.unidade.numero}
+                  </span>
+                </p>
               )}
             </div>
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

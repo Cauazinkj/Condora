@@ -1,5 +1,5 @@
 export interface Visitor {
-  id: string;
+  public_id: string;
   nome: string;
   cpf?: string;
   telefone?: string;
@@ -9,20 +9,20 @@ export interface Visitor {
 
 export interface VisitorCreate {
   nome: string;
-  cpf?: string;
+  cpf: string;
   telefone?: string;
 }
 
 export interface QRAccessCreate {
-  visitante_id: string;
-  unidade_destino_id: string;
+  visitante_public_id: string;
+  unidade_destino_public_id?: string;
   valido_de: string;
   valido_ate: string;
   observacao?: string;
 }
 
 export interface QRAccessResponse {
-  id: string;
+  public_id: string;
   token_acesso: string;
   imagem_qr_base64: string;
   valido_de: string;

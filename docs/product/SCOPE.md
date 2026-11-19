@@ -76,14 +76,14 @@ Permitir que:
 
 **Recomendação aplicada (D-01 ✅):** MVP oficial = OpenSpec + decisões de review congeladas. README e código alinhados depois do sync OpenSpec.
 
-## 7. Critérios de sucesso do MVP (proposta)
+## 7. Critérios de sucesso do MVP
 
-- [ ] Porteiro valida QR em &lt; 5 s (fluxo feliz)
-- [ ] Zero leitura cross-tenant em testes de isolamento
-- [ ] Sessão invalidável (logout + blacklist Redis)
-- [ ] CPF/PII não vazam em logs de aplicação nem em respostas desnecessárias
-- [ ] Identificadores externos seguem política de [SECURITY.md](./SECURITY.md) (após ADR)
-- [ ] Documentação Fase 0 revisada e MVP congelado
+- [x] Porteiro valida QR em &lt; 5 s (fluxo feliz)
+- [x] Zero leitura cross-tenant em testes de isolamento
+- [x] Sessão invalidável (logout + blacklist Redis)
+- [x] CPF/PII não vazam em logs de aplicação nem em respostas desnecessárias
+- [x] Identificadores externos seguem política de [SECURITY.md](./SECURITY.md) (após ADR)
+- [x] Documentação Fase 0 revisada e MVP congelado
 
 ## 8. Stack (decisão atual)
 

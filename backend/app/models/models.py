@@ -16,6 +16,9 @@ class Condominio(Base):
     __tablename__ = "condominios"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     nome: Mapped[str] = mapped_column(String(200), nullable=False)
     cnpj: Mapped[str] = mapped_column(String(18), unique=True, nullable=False)
     endereco: Mapped[str] = mapped_column(String(300), nullable=False)
@@ -33,6 +36,9 @@ class Bloco(Base):
     __tablename__ = "blocos"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     condominio_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=False)
     nome: Mapped[str] = mapped_column(String(100), nullable=False)
     total_andares: Mapped[int] = mapped_column(Integer, default=1)
@@ -45,6 +51,9 @@ class Unidade(Base):
     __tablename__ = "unidades"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     bloco_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("blocos.id"), nullable=False)
     numero: Mapped[str] = mapped_column(String(20), nullable=False)
     tipo: Mapped[str] = mapped_column(String(50), default="apartamento")
@@ -58,6 +67,9 @@ class Morador(Base):
     __tablename__ = "moradores"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     condominio_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True, index=True
     )
@@ -86,6 +98,9 @@ class Veiculo(Base):
     __tablename__ = "veiculos"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     morador_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("moradores.id"), nullable=False)
     placa: Mapped[str] = mapped_column(String(10), unique=True, nullable=False)
     modelo: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -101,13 +116,19 @@ class Visitante(Base):
     __tablename__ = "visitantes"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     condominio_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True, index=True
     )
     nome: Mapped[str] = mapped_column(String(200), nullable=False)
-    cpf: Mapped[str | None] = mapped_column(String(14))
+    cpf: Mapped[str] = mapped_column(String(14), nullable=False)
     telefone: Mapped[str | None] = mapped_column(String(20))
     foto_url: Mapped[str | None] = mapped_column(String(500))
+    registrado_por_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("moradores.id", ondelete="SET NULL"), nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     acessos_qr: Mapped[list["AcessoQR"]] = relationship("AcessoQR", back_populates="visitante")
@@ -117,8 +138,13 @@ class AcessoQR(Base):
     __tablename__ = "acessos_qr"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     visitante_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("visitantes.id"), nullable=False)
-    unidade_destino_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("unidades.id"), nullable=False)
+    unidade_destino_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("unidades.id"), nullable=True
+    )
     morador_autorizador_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("moradores.id"), nullable=False)
     token_acesso: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), unique=True, index=True, nullable=True
@@ -139,6 +165,9 @@ class LogAcesso(Base):
     __tablename__ = "logs_acesso"
 
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    public_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), unique=True, index=True, default=uuid.uuid4, nullable=False
+    )
     condominio_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True, index=True
     )
@@ -154,3 +183,16 @@ class LogAcesso(Base):
     morador: Mapped["Morador | None"] = relationship("Morador")
     visitante: Mapped["Visitante | None"] = relationship("Visitante")
     veiculo: Mapped["Veiculo | None"] = relationship("Veiculo")
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    ator_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("moradores.id"), nullable=False)
+    acao: Mapped[str] = mapped_column(String(80), nullable=False)
+    condominio_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("condominios.id"), nullable=True
+    )
+    recurso_public_id: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

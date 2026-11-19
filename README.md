@@ -1,6 +1,6 @@
-# 🏢 Condomínio Digital — MVP
+# Condora
 
-Sistema de gestão condominial com controle de acesso via QR Code.
+Gestão condominial com controle de acesso por QR Code na portaria.
 
 ---
 
@@ -24,9 +24,7 @@ condominio-mvp/
 │
 ├── frontend/                 # App Next.js (React + TypeScript)
 │   └── src/
-│       ├── app/              # Páginas (App Router)
-│       │   ├── login/        # Tela de login
-│       │   └── dashboard/    # Área logada
+│       ├── app/              # Páginas por papel (auth, gestão, portaria, morador, admin)
 │       ├── components/       # Componentes reutilizáveis
 │       ├── hooks/            # Hooks customizados (useAuth)
 │       ├── lib/              # Cliente HTTP (Axios)
@@ -44,7 +42,7 @@ condominio-mvp/
 └── openspec/                 # Specs comportamentais (Requirement + Scenario)
 ```
 
-> **Engenharia:** comece por [`docs/README.md`](./docs/README.md). O MVP oficial ainda está em review (`docs/product/DECISIONS_PENDING.md`).
+> **Engenharia:** comece por [`docs/README.md`](./docs/README.md). O MVP da Fase 1 está no código. Decisões em [`docs/product/DECISIONS_PENDING.md`](./docs/product/DECISIONS_PENDING.md).
 
 ---
 
@@ -120,24 +118,50 @@ npm run dev
 
 ## 🗃️ Banco de Dados — Migrations com Alembic
 
-O Alembic controla as mudanças no banco de forma segura e versionada.
+O schema do banco é criado e alterado **só pelo Alembic**, em todos os ambientes (D-30). O backend não cria tabelas ao iniciar.
+
+Com Docker, o container do backend roda `alembic upgrade head` antes de subir a API, então um banco vazio já sai pronto. Para rodar comandos manualmente:
 
 ```bash
-# Gerar uma nova migration após alterar um model
-alembic revision --autogenerate -m "adiciona campo X na tabela Y"
-
 # Aplicar migrations pendentes
-alembic upgrade head
+docker compose run --rm backend alembic upgrade head
 
-# Voltar uma migration
-alembic downgrade -1
+# Conferir se os models e o banco estão iguais (deve dizer "No new upgrade operations detected")
+docker compose run --rm backend alembic check
 
-# Ver histórico
-alembic history
+# Gerar uma nova migration após alterar um model
+docker compose run --rm backend alembic revision --autogenerate -m "adiciona campo X na tabela Y"
+
+# Voltar uma migration / ver histórico
+docker compose run --rm backend alembic downgrade -1
+docker compose run --rm backend alembic history
 ```
 
-> ⚠️ **Importante**: Em desenvolvimento, o `main.py` cria as tabelas automaticamente (`create_all`).
-> Em produção, **sempre use** `alembic upgrade head`.
+Sem Docker, rode os mesmos comandos `alembic ...` dentro de `backend/`.
+
+> ⚠️ **Banco criado antes da migration `000`** (quando o `main.py` ainda rodava `create_all`): as tabelas já existem, então rode **uma vez** `docker compose run --rm backend alembic stamp head` para marcar o banco como atualizado. Em caso de dúvida, apague o volume (`docker compose down -v`) e suba de novo.
+
+### Testes
+
+```bash
+# Unitários (não precisam de banco)
+docker compose run --rm --no-deps backend pytest -q tests/unit
+
+# Todos, incluindo integração (API + PostgreSQL + Redis reais)
+docker compose up -d db redis
+docker compose run --rm backend pytest -q
+```
+
+Os testes de integração **nunca usam o banco de desenvolvimento**: rodam no banco `<POSTGRES_DB>_test` (criado e migrado automaticamente) e no Redis database `15`, ambos limpos antes de cada teste. Para usar outro banco, defina `TEST_DATABASE_URL`.
+
+Para escrever um teste de endpoint, use as fixtures de `backend/tests/integration/conftest.py` e as factories de `backend/tests/factories.py`:
+
+```python
+async def test_porteiro_ve_resumo(client, login_como):
+    await login_como("porteiro")
+    resposta = await client.get("/api/v1/portaria/resumo")
+    assert resposta.status_code == 200
+```
 
 ---
 
@@ -146,7 +170,7 @@ alembic history
 ### Autenticação
 | Método | Rota              | Descrição              |
 |--------|-------------------|------------------------|
-| POST   | /api/v1/auth/login    | Login (retorna JWT)    |
+| POST   | /api/v1/auth/login    | Login (cookies HttpOnly; o body só traz o tipo) |
 | POST   | /api/v1/auth/refresh  | Renova o access token  |
 
 ### Moradores
@@ -154,44 +178,41 @@ alembic history
 |--------|---------------------------|------------------------|
 | GET    | /api/v1/moradores         | Listar (paginado)      |
 | POST   | /api/v1/moradores         | Criar                  |
-| GET    | /api/v1/moradores/{id}    | Buscar por ID          |
-| PATCH  | /api/v1/moradores/{id}    | Atualizar parcialmente |
-| DELETE | /api/v1/moradores/{id}    | Desativar (soft delete)|
+| GET    | /api/v1/moradores/{public_id}    | Buscar por public_id   |
+| PATCH  | /api/v1/moradores/{public_id}    | Atualizar parcialmente |
+| DELETE | /api/v1/moradores/{public_id}    | Desativar (soft delete)|
 
 ### Visitantes & QR Code
 | Método | Rota                                   | Descrição              |
 |--------|----------------------------------------|------------------------|
 | GET    | /api/v1/visitantes                     | Listar                 |
 | POST   | /api/v1/visitantes                     | Cadastrar              |
-| POST   | /api/v1/visitantes/{id}/qrcode         | Gerar QR de acesso     |
+| POST   | /api/v1/visitantes/{public_id}/qrcode  | Gerar QR de acesso     |
 | POST   | /api/v1/visitantes/validar-qr          | Validar QR na portaria |
 
 ---
 
 ## 🧪 Rodando os Testes
 
-```bash
-cd backend
-pytest tests/ -v
-```
+Os comandos estão na seção [Testes](#testes), mais acima. Não rode `pytest` direto no banco de desenvolvimento.
 
 ---
 
 ## 🗺️ Roadmap — Próximas Etapas
 
-> Fonte de verdade: [`docs/product/ROADMAP.md`](./docs/product/ROADMAP.md) (MVP oficial em review).
+> Fonte de verdade: [`docs/product/ROADMAP.md`](./docs/product/ROADMAP.md).
 
-### Fase 0 (atual) — documentação e segurança
+### Fase 0 — documentação e segurança
 - [x] Escopo, regras, RBAC, ERD (DBML + Mermaid), navegação, ADRs
-- [ ] Review de decisões (`docs/product/DECISIONS_PENDING.md`)
-- [ ] Congelar MVP oficial
+- [x] Review de decisões (`docs/product/DECISIONS_PENDING.md`)
+- [x] Congelar MVP oficial
 
-### Fase 1 — MVP (candidato)
-- Auth, RBAC, tenant isolation, moradores, visitantes/QR, portaria, logs
+### Fase 1 — MVP
+- Auth, RBAC, tenant, moradores, visitantes/QR, portaria com câmera, veículos e TAG, logs
 - Hardening de IDs/PII conforme `docs/product/SECURITY.md`
 
 ### Fase 2
-- Veículos/TAG RFID, fotos, push, app mobile, câmera QR
+- Fotos, push, app mobile
 
 ### Fase 3
 - Financeiro, reservas, hardware, facial, SaaS multi-tenant completo

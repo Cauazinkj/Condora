@@ -1,5 +1,5 @@
 export interface Condominio {
-  id: string;
+  public_id: string;
   nome: string;
   cnpj: string;
   endereco: string;
@@ -11,14 +11,14 @@ export interface Condominio {
 }
 
 export interface Bloco {
-  id: string;
-  condominio_id: string;
+  public_id: string;
+  condominio_public_id: string;
   nome: string;
   total_andares: number;
 }
 
 export interface UnidadeBrief {
-  id: string;
+  public_id: string;
   numero: string;
   andar: number;
   tipo: string;
@@ -29,13 +29,13 @@ export interface BlocoWithUnidades extends Bloco {
 }
 
 export interface UnidadeListItem {
-  id: string;
+  public_id: string;
   numero: string;
   andar: number;
   tipo: string;
-  bloco_id: string;
+  bloco_public_id: string;
   bloco_nome: string;
-  condominio_id: string;
+  condominio_public_id: string;
   condominio_nome: string;
 }
 

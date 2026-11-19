@@ -6,6 +6,14 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr, field_validator
 import re
 
+from app.core.roles import TIPOS_VALIDOS
+
+
+def _validar_tipo(v: str) -> str:
+    if v not in TIPOS_VALIDOS:
+        raise ValueError("Tipo inválido")
+    return v
+
 
 # ─────────────────────────── AUTH ────────────────────────────
 
@@ -37,9 +45,7 @@ class TipoUpdateRequest(BaseModel):
     @field_validator("tipo")
     @classmethod
     def validar_tipo(cls, v: str) -> str:
-        if v not in ("admin", "sindico", "porteiro", "morador"):
-            raise ValueError("Tipo inválido")
-        return v
+        return _validar_tipo(v)
 
 
 # ─────────────────────────── MORADOR ──────────────────────────
@@ -51,6 +57,12 @@ class MoradorBase(BaseModel):
     telefone: Optional[str] = None
     tipo: str = "morador"
 
+
+class MoradorCreate(MoradorBase):
+    unidade_public_id: Optional[uuid.UUID] = None
+    condominio_public_id: Optional[uuid.UUID] = None
+    password: str
+
     @field_validator("cpf")
     @classmethod
     def validar_cpf(cls, v: str) -> str:
@@ -59,13 +71,12 @@ class MoradorBase(BaseModel):
             raise ValueError("CPF deve ter 11 dígitos")
         return cpf
 
+    @field_validator("tipo")
+    @classmethod
+    def validar_tipo(cls, v: str) -> str:
+        return _validar_tipo(v)
 
-class MoradorCreate(MoradorBase):
-    unidade_id: Optional[uuid.UUID] = None
-    condominio_id: Optional[uuid.UUID] = None
-    password: str
-
-    @field_validator("unidade_id", "condominio_id", mode="before")
+    @field_validator("unidade_public_id", "condominio_public_id", mode="before")
     @classmethod
     def vazio_para_none(cls, v: object) -> object:
         if v == "":
@@ -80,30 +91,34 @@ class MoradorUpdate(BaseModel):
 
 
 class MoradorResponse(MoradorBase):
-    id: uuid.UUID
-    unidade_id: Optional[uuid.UUID] = None
-    condominio_id: Optional[uuid.UUID] = None
+    public_id: uuid.UUID
+    unidade_public_id: Optional[uuid.UUID] = None
+    condominio_public_id: Optional[uuid.UUID] = None
     foto_url: Optional[str] = None
     ativo: bool
     created_at: datetime
-
-    model_config = {"from_attributes": True}
 
 
 # ─────────────────────────── VISITANTE ────────────────────────
 
 class VisitanteBase(BaseModel):
     nome: str
-    cpf: Optional[str] = None
+    cpf: str
     telefone: Optional[str] = None
 
 
 class VisitanteCreate(VisitanteBase):
-    pass
+    @field_validator("cpf")
+    @classmethod
+    def validar_cpf(cls, v: str) -> str:
+        cpf = re.sub(r"[^0-9]", "", v)
+        if len(cpf) != 11:
+            raise ValueError("CPF deve ter 11 dígitos")
+        return cpf
 
 
 class VisitanteResponse(VisitanteBase):
-    id: uuid.UUID
+    public_id: uuid.UUID
     foto_url: Optional[str] = None
     created_at: datetime
 
@@ -111,6 +126,29 @@ class VisitanteResponse(VisitanteBase):
 
 
 # ─────────────────────────── VEÍCULO ──────────────────────────
+
+def _formatar_placa(valor: str) -> str:
+    placa = valor.upper().strip()
+    if not placa or len(placa) > 10:
+        raise ValueError("Placa inválida")
+    return placa
+
+
+def _texto_obrigatorio(valor: str) -> str:
+    texto = valor.strip()
+    if not texto:
+        raise ValueError("Campo obrigatório")
+    return texto
+
+
+def _tag_ou_nula(valor: Optional[str]) -> Optional[str]:
+    if valor is None:
+        return None
+    texto = valor.strip()
+    if len(texto) > 100:
+        raise ValueError("TAG inválida")
+    return texto or None
+
 
 class VeiculoBase(BaseModel):
     placa: str
@@ -121,34 +159,74 @@ class VeiculoBase(BaseModel):
     @field_validator("placa")
     @classmethod
     def formatar_placa(cls, v: str) -> str:
-        return v.upper().strip()
+        return _formatar_placa(v)
+
+    @field_validator("modelo", "cor")
+    @classmethod
+    def texto_obrigatorio(cls, v: str) -> str:
+        return _texto_obrigatorio(v)
+
+    @field_validator("tag_rfid")
+    @classmethod
+    def tag_vazia_e_nula(cls, v: Optional[str]) -> Optional[str]:
+        return _tag_ou_nula(v)
 
 
 class VeiculoCreate(VeiculoBase):
-    morador_id: uuid.UUID
+    morador_public_id: uuid.UUID
 
 
-class VeiculoResponse(VeiculoBase):
-    id: uuid.UUID
-    morador_id: uuid.UUID
+class VeiculoUpdate(BaseModel):
+    placa: Optional[str] = None
+    modelo: Optional[str] = None
+    cor: Optional[str] = None
+    tag_rfid: Optional[str] = None
+
+    @field_validator("placa")
+    @classmethod
+    def formatar_placa(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        return _formatar_placa(v)
+
+    @field_validator("modelo", "cor")
+    @classmethod
+    def texto_opcional(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        return _texto_obrigatorio(v)
+
+    @field_validator("tag_rfid")
+    @classmethod
+    def tag_vazia_e_nula(cls, v: Optional[str]) -> Optional[str]:
+        return _tag_ou_nula(v)
+
+
+class VeiculoResponse(BaseModel):
+    public_id: uuid.UUID
+    morador_public_id: uuid.UUID
+    morador_nome: str
+    unidade_resumo: Optional[str] = None
+    placa: str
+    modelo: str
+    cor: str
+    tag_rfid: Optional[str] = None
     ativo: bool
     created_at: datetime
-
-    model_config = {"from_attributes": True}
 
 
 # ─────────────────────────── QR CODE ──────────────────────────
 
 class AcessoQRCreate(BaseModel):
-    visitante_id: uuid.UUID
-    unidade_destino_id: uuid.UUID
+    visitante_public_id: uuid.UUID
+    unidade_destino_public_id: Optional[uuid.UUID] = None
     valido_de: datetime
     valido_ate: datetime
     observacao: Optional[str] = None
 
 
 class AcessoQRResponse(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     token_acesso: uuid.UUID
     imagem_qr_base64: str
     valido_de: datetime
@@ -158,7 +236,7 @@ class AcessoQRResponse(BaseModel):
 
 
 class ValidarQRVisitanteBrief(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     nome: str
     cpf: Optional[str] = None
 
@@ -173,8 +251,8 @@ class ValidarQRResponse(BaseModel):
     motivo: Optional[str] = None
     visitante: Optional[ValidarQRVisitanteBrief] = None
     unidade: Optional[ValidarQRUnidadeBrief] = None
-    visitante_id: Optional[uuid.UUID] = None
-    unidade_destino_id: Optional[uuid.UUID] = None
+    visitante_public_id: Optional[uuid.UUID] = None
+    unidade_destino_public_id: Optional[uuid.UUID] = None
 
 
 # ─────────────────────────── LOG ACESSO ───────────────────────
@@ -199,7 +277,7 @@ class PortariaResumoResponse(BaseModel):
 
 
 class PortariaAcessoRecente(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     data_hora: datetime
     status: str
     observacao: Optional[str] = None
@@ -223,7 +301,7 @@ class CondominioCreate(CondominioBase):
 
 
 class CondominioResponse(CondominioBase):
-    id: uuid.UUID
+    public_id: uuid.UUID
     ativo: bool
     created_at: datetime
 
@@ -236,12 +314,10 @@ class BlocoCreate(BaseModel):
 
 
 class BlocoResponse(BaseModel):
-    id: uuid.UUID
-    condominio_id: uuid.UUID
+    public_id: uuid.UUID
+    condominio_public_id: uuid.UUID
     nome: str
     total_andares: int
-
-    model_config = {"from_attributes": True}
 
 
 class UnidadeCreate(BaseModel):
@@ -251,22 +327,18 @@ class UnidadeCreate(BaseModel):
 
 
 class UnidadeResponse(BaseModel):
-    id: uuid.UUID
-    bloco_id: uuid.UUID
+    public_id: uuid.UUID
+    bloco_public_id: uuid.UUID
     numero: str
     tipo: str
     andar: int
-
-    model_config = {"from_attributes": True}
 
 
 class UnidadeBrief(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     numero: str
     andar: int
     tipo: str
-
-    model_config = {"from_attributes": True}
 
 
 class BlocoWithUnidadesResponse(BlocoResponse):
@@ -274,13 +346,13 @@ class BlocoWithUnidadesResponse(BlocoResponse):
 
 
 class UnidadeListItem(BaseModel):
-    id: uuid.UUID
+    public_id: uuid.UUID
     numero: str
     andar: int
     tipo: str
-    bloco_id: uuid.UUID
+    bloco_public_id: uuid.UUID
     bloco_nome: str
-    condominio_id: uuid.UUID
+    condominio_public_id: uuid.UUID
     condominio_nome: str
 
 

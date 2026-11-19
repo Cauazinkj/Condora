@@ -28,10 +28,12 @@ Usuário → /login → POST /auth/login
 
 ```
 1. Porteiro em /portaria/validar
-2. Cola token / leitor USB (câmera = pós-MVP ou D-04)
+2. Câmera lê o QR. Se a câmera for recusada ou não existir, cola o token ou usa leitor USB
 3. POST /visitantes/validar-qr
-4a. Válido → feedback com nome + unidade → Log permitido → limpa input
-4b. Inválido → motivo → Log negado → limpa input
+4a. Válido → "Acesso permitido", com nome e unidade quando houver → log permitido → limpa
+4b. Já utilizado → "QR já utilizado" e o motivo
+4c. Expirado → "QR expirado" e o motivo
+4d. Outra negativa → "Acesso negado" e o motivo → log negado
 ```
 
 ## F4 — Síndico opera moradores

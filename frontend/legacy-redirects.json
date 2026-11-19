@@ -1,0 +1,7 @@
+[
+  { "source": "/overview", "destination": "/painel", "permanent": true },
+  { "source": "/residents", "destination": "/moradores", "permanent": true },
+  { "source": "/visitors", "destination": "/visitantes", "permanent": true },
+  { "source": "/vehicles", "destination": "/veiculos", "permanent": true },
+  { "source": "/access-control", "destination": "/acessos", "permanent": true }
+]

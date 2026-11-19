@@ -32,7 +32,7 @@ export const condominiosService = {
 
   listUnidades: async (condominioId?: string): Promise<UnidadeListItem[]> => {
     const { data } = await api.get<UnidadeListItem[]>("/unidades", {
-      params: condominioId ? { condominio_id: condominioId } : undefined,
+      params: condominioId ? { condominio_public_id: condominioId } : undefined,
     });
     return data;
   },

@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from app.core.cpf import mask_cpf
 from app.models.models import AcessoQR, Bloco, Unidade, Visitante
 from app.schemas.schemas import AcessoQRCreate
 
@@ -38,13 +39,15 @@ class QRCodeService:
         db: AsyncSession,
         dados: AcessoQRCreate,
         morador_id: uuid.UUID,
+        visitante_id: uuid.UUID,
+        unidade_destino_id: uuid.UUID | None,
     ) -> tuple[AcessoQR, str]:
         token_acesso = uuid.uuid4()
         imagem_base64 = QRCodeService.gerar_imagem_qr(str(token_acesso))
 
         acesso = AcessoQR(
-            visitante_id=dados.visitante_id,
-            unidade_destino_id=dados.unidade_destino_id,
+            visitante_id=visitante_id,
+            unidade_destino_id=unidade_destino_id,
             morador_autorizador_id=morador_id,
             token_acesso=token_acesso,
             codigo_qr=None,
@@ -64,7 +67,7 @@ class QRCodeService:
         return acesso, imagem_base64
 
     @staticmethod
-    async def validar_qr(db: AsyncSession, codigo: str) -> dict:
+    async def validar_qr(db: AsyncSession, codigo: str, condominio_id: uuid.UUID | None) -> dict:
         try:
             token = uuid.UUID(codigo.strip())
         except (ValueError, TypeError):
@@ -83,6 +86,10 @@ class QRCodeService:
         if not acesso:
             return {"valido": False, "motivo": "QR Code não encontrado"}
 
+        visitante = acesso.visitante
+        if condominio_id is None or visitante is None or visitante.condominio_id != condominio_id:
+            return {"valido": False, "motivo": "QR Code não encontrado"}
+
         agora = datetime.now(timezone.utc)
 
         if acesso.usado:
@@ -96,18 +103,19 @@ class QRCodeService:
 
         acesso.usado = True
 
-        visitante = acesso.visitante
         unidade = acesso.unidade_destino
-        bloco_nome = unidade.bloco.nome if unidade and unidade.bloco else ""
+        bloco = await db.get(Bloco, unidade.bloco_id) if unidade else None
+        bloco_nome = bloco.nome if bloco else ""
 
         return {
             "valido": True,
             "visitante_id": acesso.visitante_id,
-            "unidade_destino_id": acesso.unidade_destino_id,
+            "visitante_public_id": visitante.public_id if visitante else None,
+            "unidade_destino_public_id": unidade.public_id if unidade else None,
             "visitante": {
-                "id": visitante.id,
+                "public_id": visitante.public_id,
                 "nome": visitante.nome,
-                "cpf": visitante.cpf,
+                "cpf": mask_cpf(visitante.cpf),
             }
             if visitante
             else None,

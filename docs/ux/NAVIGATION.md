@@ -1,7 +1,7 @@
 # Navegação — Condora
 
-> **Status:** Review 2026-08-21 · rotas em **pt-BR** (D-20)  
-> Paths em inglês abaixo = **legado a migrar** no front.
+> **Status:** no ar · rotas em **pt-BR** (D-20)  
+> A migração acabou. As cinco URLs antigas redirecionam de forma permanente (308); a lista mora em `frontend/legacy-redirects.json`.
 
 ## Mapa alvo (pt-BR)
 
@@ -55,7 +55,7 @@ morador
 | `/admin/condominios` | mantém |
 | `/login` | mantém |
 
-Durante a migração: redirects 301/rewrite do legado → alvo, para não quebrar bookmarks.
+Redirect permanente (308) das cinco URLs antigas, para não quebrar bookmark. `next.config.js` lê `frontend/legacy-redirects.json`.
 
 ## Princípios
 

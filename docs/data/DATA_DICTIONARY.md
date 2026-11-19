@@ -57,4 +57,4 @@ Append-oriented. Contém FKs opcionais + status. Retenção: D-23.
 
 ## veiculos
 
-Fora do MVP de produto até D-02. Placa é PII moderada / dado identificável.
+No MVP (D-02). Pertence ao morador do condomínio; a API não copia `condominio_id`. Placa é dado identificável e única. TAG RFID é única quando preenchida; vazia fica nula. Soft delete em `ativo`. Página `/veiculos`.

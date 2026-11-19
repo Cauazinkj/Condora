@@ -13,10 +13,11 @@ context: |
   - Infra local: Docker Compose (db, redis, backend, frontend)
 
   ## Estrutura do monorepo
-  - backend/app/api/v1/endpoints/ — rotas HTTP (auth, admin, moradores, visitantes)
+  - backend/app/api/v1/endpoints/ — rotas HTTP (auth, admin, condominios, moradores, visitantes, portaria)
   - backend/app/core/ — config, security, deps, redis, cookies
   - backend/app/models/ — entidades SQLAlchemy
   - backend/app/services/ — lógica de negócio (QR Code)
+  - backend/tests/ — pytest (rodar via docker compose run --rm --no-deps backend pytest)
   - frontend/src/app/ — páginas por papel (auth, dashboard, portaria, morador, admin)
   - frontend/src/services/ — clientes API
   - frontend/src/middleware.ts — RBAC no frontend
@@ -46,14 +47,16 @@ context: |
   ## Equipe
   - 1 desenvolvedor (Cauã de Paula)
 
-  ## Débitos técnicos conhecidos
-  - Frontend sem awareness de condominio_id nos types/services
+  ## Plano e débitos conhecidos
+  - Specs descrevem o MVP congelado e estão À FRENTE do código; tratar spec como alvo, não como estado atual
+  - Cada divergência spec × código tem uma change dona em docs/product/ACTION_PLAN.md (C1–C13), executadas em ordem
+  - Ainda no código: create_all no startup, sem papel gestor, cross-tenant 403, QR exige unidade e sem teto de 24h, CPF do visitante opcional, PK interna na API, rotas em inglês
   - Páginas placeholder: vehicles, access-control
   - Testes: cobertura mínima (apenas QRCodeService)
 
 rules:
   proposal:
-    - Identificar papéis afetados (admin, sindico, porteiro, morador)
+    - Identificar papéis afetados (admin, gestor, sindico, porteiro, morador)
     - Declarar impacto em tenant isolation (condominio_id)
     - Indicar se Redis ou migrations são necessários
   specs:
@@ -68,3 +71,7 @@ rules:
   tasks:
     - Separar tarefas backend, frontend e migrations
     - Incluir verificação manual no Swagger e na UI afetada
+    - 'Cada grupo numerado (## 1., ## 2. ...) SHALL ser um commit pequeno e atômico (~200 linhas no máximo)'
+    - 'Título de cada grupo inclui a mensagem de commit sugerida em Conventional Commits (ex. "## 2. Migration — `build(db): migration 004 adiciona tipo gestor`")'
+    - Migration Alembic sempre em grupo/commit próprio; refactor nunca no mesmo grupo de feature
+    - Último grupo é sempre docs + archive da change
